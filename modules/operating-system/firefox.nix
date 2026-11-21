@@ -55,6 +55,49 @@
           "extensions.autoDisableScopes" = 0;
           "xpinstall.signatures.required" = false;
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
+          "intl.accept_languages" = "en-US, en";
+          "intl.locale.requested" = "en-US";
+          "intl.regional_prefs.use_os_locales" = false;
+          "browser.search.region" = "US";
+          "browser.newtabpage.activity-stream.showSponsored" = false;
+          "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
+          "browser.newtabpage.activity-stream.feeds.section.topstories" = false;
+          "browser.newtabpage.activity-stream.feeds.topsites" = true;
+          "browser.newtabpage.activity-stream.showWeather" = false;
+          "browser.topsites.contile.enabled" = false;
+        };
+
+        search = {
+          force = true;
+          default = "google-en";
+          order = ["google-en"];
+          engines = {
+            google-en = {
+              name = "Google (EN)";
+              urls = [
+                {
+                  template = "https://www.google.com/search";
+                  params = [
+                    {
+                      name = "q";
+                      value = "{searchTerms}";
+                    }
+                    {
+                      name = "hl";
+                      value = "en";
+                    }
+                    {
+                      name = "gl";
+                      value = "us";
+                    }
+                  ];
+                }
+              ];
+              iconMapObj."16" = "https://www.google.com/favicon.ico";
+              definedAliases = ["@g"];
+            };
+            google.metaData.hidden = true;
+          };
         };
 
         userChrome = ''
