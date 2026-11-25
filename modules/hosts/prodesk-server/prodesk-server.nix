@@ -50,6 +50,7 @@
           forgejo
           jellyfin
           arr
+          attic
         ]
         ++ [
           inputs.home-manager.nixosModules.home-manager

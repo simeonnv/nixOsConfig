@@ -12,6 +12,7 @@
     modules = with self.nixosModules;
       [
         nix-cache
+        attic-push
         pkgs-stable
         pkgs-multiverse
         asus

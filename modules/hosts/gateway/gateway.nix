@@ -36,6 +36,7 @@
         forgejo-gateway
         jellyfin-gateway
         arr-gateway
+        attic-gateway
       ]
       ++ [
         inputs.home-manager.nixosModules.home-manager
