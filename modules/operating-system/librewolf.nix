@@ -66,6 +66,9 @@
         settings = {
           "browser.toolbars.bookmarks.visibility" = "always";
           "identity.fxaccounts.enabled" = true;
+          "privacy.sanitize.sanitizeOnShutdown" = false;
+          "signon.rememberSignons" = true;
+          "signon.autofillForms" = true;
           "extensions.autoDisableScopes" = 0;
           "xpinstall.signatures.required" = false;
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
