@@ -34,6 +34,12 @@
 
     deploy-rs.url = "github:serokell/deploy-rs";
 
+    nixpak = {
+      url = "github:nixpak/nixpak";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
+
     # driver stack (open-fprintd + python-validity) for the ThinkPad T480's 06cb:009a
     # fingerprint sensor; keeps its own nixpkgs pin, only tested against 24.11
     nixos-06cb-009a-fingerprint-sensor.url = "github:ahbnr/nixos-06cb-009a-fingerprint-sensor?ref=24.11";

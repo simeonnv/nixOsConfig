@@ -5,6 +5,7 @@
   pkgs,
   inputs,
   ownerProfile,
+  self,
   ...
 }: {
   flake.homeModules.discord = {pkgs, ...}: {
@@ -23,7 +24,13 @@
             --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [pkgs.libglvnd]}
         '';
       })
-      pkgs.mpv
+      (self.lib.sandbox pkgs {
+        package = pkgs.mpv;
+        appId = "io.mpv.Mpv";
+        network = true;
+        state = [".local/state/mpv"];
+        ro = [".config/mpv" "Videos" "Music" "Pictures" "Downloads" "/run/media"];
+      })
     ];
 
     # stylix would otherwise inject its own generated theme and enable it over system24

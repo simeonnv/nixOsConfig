@@ -28,7 +28,8 @@
         file-roller
         steam
         qimgv
-        docker
+        podman
+        node
         nh
         hacking
         qbittorrent
@@ -213,7 +214,6 @@
 
     environment.systemPackages = [
       pkgs.usbutils
-      pkgs.nodejs
     ];
 
     networking.firewall = {

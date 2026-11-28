@@ -312,7 +312,7 @@
         // {
           "Mod+Return".launch = "kitty";
           "Mod+e".launch = "thunar";
-          "Mod+b".launch = lib.getExe config.programs.firefox.finalPackage;
+          "Mod+b".launch = "firefox";
 
           "Mod+d".action = "launcher";
           "Alt+t".action = "launcher";

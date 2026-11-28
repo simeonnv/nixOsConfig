@@ -192,7 +192,10 @@ in {
       wants = ["network-online.target"];
       requires = ["network-addresses-lo.service"];
       after = ["network-online.target" "network-addresses-lo.service"] ++ lib.optional mullvad.enable "mullvad-daemon.service";
-      serviceConfig = {
+      serviceConfig = self.lib.hardenService {
+        MemoryDenyWriteExecute = true;
+        PrivateUsers = true;
+        ProcSubset = "pid";
         ExecStart = lib.escapeShellArgs [
           (lib.getExe pkgs.openssh)
           "-N"

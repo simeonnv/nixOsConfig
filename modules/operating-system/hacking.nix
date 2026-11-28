@@ -1,11 +1,7 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
 
-{
-  pkgs,
-  ownerProfile,
-  ...
-}: {
+{self, ...}: {
   flake.nixosModules.hacking = {pkgs, ...}: {
     environment.systemPackages = with pkgs; [
       nmap
@@ -27,7 +23,14 @@
       pciutils
       usbutils
 
-      tor-browser
+      (self.lib.sandbox pkgs {
+        package = tor-browser;
+        appId = "org.torproject.torbrowser";
+        network = true;
+        state = [".tor project" ".tor project/firefox"];
+        rw = ["Downloads"];
+        dbus."org.mozilla.torbrowser.*" = "own";
+      })
       tor
     ];
   };

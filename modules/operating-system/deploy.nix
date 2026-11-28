@@ -50,7 +50,7 @@ in {
     };
 
     flake.deploy = {
-      sshUser = "root";
+      sshUser = ownerProfile.name;
       user = "root";
     };
 

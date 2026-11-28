@@ -26,7 +26,8 @@
         file-roller
         steam
         qimgv
-        docker
+        podman
+        node
         nvidia
         nh
         hacking
@@ -120,7 +121,6 @@
     environment.systemPackages = [
       pkgs.usbutils
       pkgs.claude-code
-      pkgs.nodejs
     ];
 
     networking.firewall = {

@@ -7,13 +7,11 @@
     pkgs-stable,
     ...
   }: {
-    environment.systemPackages = with pkgs; [
-      prusa-slicer
+    environment.systemPackages = [
       # unstable's setuptools 82 removed pkg_resources, which octoprint's
       # bundled plugins still import at build time; take octoprint from
       # stable until upstream fixes it
       pkgs-stable.octoprint
-      cura-appimage
     ];
 
     boot.kernelModules = ["ch341"];

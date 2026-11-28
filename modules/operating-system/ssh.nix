@@ -12,10 +12,13 @@ in {
     networking.firewall.allowedTCPPorts = [22];
     services.openssh = {
       enable = true;
-      settings.PermitRootLogin = "prohibit-password";
+      settings = {
+        PermitRootLogin = "no";
+        PasswordAuthentication = false;
+        KbdInteractiveAuthentication = false;
+      };
     };
 
-    users.users.root.openssh.authorizedKeys.keys = authorizedKeys;
     users.users.${ownerProfile.name}.openssh.authorizedKeys.keys = authorizedKeys;
   };
 }

@@ -27,7 +27,8 @@
         file-roller
         steam
         qimgv
-        docker
+        podman
+        node
         nvidia
         nh
         hacking
@@ -148,7 +149,6 @@
       pkgs.smartmontools
       pkgs.gptfdisk
       pkgs.claude-code
-      pkgs.nodejs
     ];
 
     networking.firewall = {

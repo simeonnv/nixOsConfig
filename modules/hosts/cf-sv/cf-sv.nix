@@ -25,7 +25,8 @@
         zsh
         file-roller
         qimgv
-        docker
+        podman
+        node
         nh
         hacking
         qbittorrent
@@ -126,7 +127,6 @@
     environment.systemPackages = [
       pkgs.usbutils
       pkgs.pciutils
-      pkgs.nodejs
     ];
 
     networking.firewall = {

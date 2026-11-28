@@ -35,7 +35,8 @@
           git
           fastfetch
           zsh
-          docker
+          podman
+          node
           ssh
           kitty
           sops
@@ -43,6 +44,7 @@
           screen
           jujutsu
           sudo-server
+          hardening
           deploy-target
           firefox-syncserver
           rathole-client

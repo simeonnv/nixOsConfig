@@ -15,22 +15,35 @@
     system = pkgs.stdenv.hostPlatform.system;
     addons = inputs.firefox-addons.packages.${system};
     syphoria = inputs.syphoria.packages.${system}.extension;
-    browser = config.programs.firefox.finalPackage;
+    browser = self.lib.sandbox pkgs {
+      package = config.programs.librewolf.finalPackage;
+      appId = "io.gitlab.librewolf-community";
+      network = true;
+      localhost = true;
+      state = [".librewolf"];
+      rw = ["Downloads"];
+      dbus = {
+        "io.gitlab.librewolf.*" = "own";
+        "org.mpris.MediaPlayer2.librewolf.*" = "own";
+        "org.mpris.MediaPlayer2.firefox.*" = "own";
+      };
+    };
     logo = self.lib.fravsLogo pkgs;
   in {
-    home.file."${config.programs.firefox.configPath}/${config.programs.firefox.profiles.${ownerProfile.name}.path}/chrome/fravs.svg".source = "${logo}/favicon.svg";
+    home.file."${config.programs.librewolf.configPath}/${config.programs.librewolf.profiles.${ownerProfile.name}.path}/chrome/fravs.svg".source = "${logo}/favicon.svg";
 
-    home.packages = lib.optional (browser.meta.mainProgram != "firefox") (
-      pkgs.runCommand "firefox-alias" {} ''
-        mkdir -p $out/bin
-        ln -s ${lib.getExe browser} $out/bin/firefox
-      ''
-    );
+    home.packages =
+      [(lib.hiPrio browser)]
+      ++ lib.optional (browser.meta.mainProgram != "firefox") (
+        pkgs.runCommand "firefox-alias" {} ''
+          mkdir -p $out/bin
+          ln -s ${lib.getExe browser} $out/bin/firefox
+        ''
+      );
 
-    programs.firefox = {
+    programs.librewolf = {
       enable = true;
-      configPath = ".mozilla/firefox";
-      package = pkgs.firefox-esr.override {
+      package = pkgs.librewolf.override {
         extraPrefs = ''
           lockPref("identity.sync.tokenserver.uri", "https://sync.fravs.org/1.0/sync/1.5");
         '';
@@ -52,6 +65,7 @@
 
         settings = {
           "browser.toolbars.bookmarks.visibility" = "always";
+          "identity.fxaccounts.enabled" = true;
           "extensions.autoDisableScopes" = 0;
           "xpinstall.signatures.required" = false;
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true;
@@ -136,7 +150,7 @@
       };
     };
 
-    stylix.targets.firefox = {
+    stylix.targets.librewolf = {
       profileNames = [ownerProfile.name];
       colorTheme.enable = true;
     };
