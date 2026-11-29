@@ -8,7 +8,15 @@
   self,
   ...
 }: {
-  flake.homeModules.discord = {pkgs, ...}: {
+  flake.homeModules.discord = {pkgs, ...}: let
+    concordMpv = self.lib.sandbox pkgs {
+      package = pkgs.mpv;
+      appId = "io.mpv.Concord";
+      network = true;
+      hostNetwork = true;
+      state = [".cache/concord-mpv"];
+    };
+  in {
     imports = [inputs.nixcord.homeModules.nixcord];
 
     nixpkgs.config.allowUnfree = true;
@@ -21,7 +29,9 @@
         nativeBuildInputs = [pkgs.makeWrapper];
         postBuild = ''
           wrapProgram $out/bin/concord \
-            --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [pkgs.libglvnd]}
+            --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [pkgs.libglvnd]} \
+            --prefix PATH : ${concordMpv}/bin \
+            --run 'export TMPDIR="$HOME/.cache/concord-mpv"; mkdir -p "$TMPDIR"'
         '';
       })
       (self.lib.sandbox pkgs {

@@ -46,6 +46,8 @@
       package = pkgs.librewolf.override {
         extraPrefs = ''
           lockPref("identity.sync.tokenserver.uri", "https://sync.fravs.org/1.0/sync/1.5");
+          lockPref("privacy.sanitize.sanitizeOnShutdown", false);
+          lockPref("privacy.clearOnShutdown_v2.cookiesAndStorage", false);
         '';
       };
       profiles.${ownerProfile.name} = {
@@ -67,6 +69,7 @@
           "browser.toolbars.bookmarks.visibility" = "always";
           "identity.fxaccounts.enabled" = true;
           "privacy.sanitize.sanitizeOnShutdown" = false;
+          "services.sync.prefs.sync.privacy.sanitize.sanitizeOnShutdown" = false;
           "signon.rememberSignons" = true;
           "signon.autofillForms" = true;
           "extensions.autoDisableScopes" = 0;

@@ -1963,11 +1963,11 @@
         "systems": "systems_6"
       },
       "locked": {
-        "lastModified": 1793793774,
-        "narHash": "sha256-kBQFCXbaIqIveazkhMG2SmsxMmoRblJEKbC1OHatwn0=",
+        "lastModified": 1795889476,
+        "narHash": "sha256-yaES5yzI7MWdQWaZfSembFDTCH0FnL0+YY6i48Iz8ag=",
         "ref": "refs/heads/main",
-        "rev": "7232c30d9de4d0702f9880a547a7b1a250bd36ce",
-        "revCount": 19,
+        "rev": "ed5c9b7fa5046eda6009cc8cabd4441d561962f8",
+        "revCount": 20,
         "type": "git",
         "url": "https://codeberg.org/simeonnv/syphoria"
       },
