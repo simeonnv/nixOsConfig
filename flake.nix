@@ -79,6 +79,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    vulcanite.url = "git+https://codeberg.org/vulcanite/vulcanite?ref=dev";
+
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

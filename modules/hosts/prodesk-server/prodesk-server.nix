@@ -53,6 +53,8 @@
           jellyfin
           arr
           attic
+          nix-cache
+          vulcanite-server
         ]
         ++ [
           inputs.home-manager.nixosModules.home-manager

@@ -39,6 +39,7 @@
         jellyfin-gateway
         arr-gateway
         attic-gateway
+        vulcanite-gateway
       ]
       ++ [
         inputs.home-manager.nixosModules.home-manager

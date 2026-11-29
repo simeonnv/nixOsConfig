@@ -7,6 +7,11 @@ keys:
   - &desktop age1l3lh5usphh8wnhnjcw2gyk02vsswkq3xqrdctp3t80q4w4yftplsewnr4a
 
 creation_rules:
+  - path_regex: secrets/attic-push\.yaml$
+    key_groups:
+      - age:
+          - *simeon
+          - *desktop
   - path_regex: secrets/.*
     key_groups:
       - age:

@@ -59,6 +59,7 @@
         kicad
         atopile
         openrazer
+        vulcanite
         obs-studio
         mullvad
         metrolist

@@ -4,6 +4,7 @@
 {
   inputs,
   self,
+  ownerProfile,
   ...
 }: {
   flake.nixosModules.ai-slop = {
@@ -94,11 +95,6 @@
       };
     };
 
-    abliterationApiKey = pkgs.writeShellScript "abliteration-api-key" ''
-      export SOPS_AGE_KEY_CMD="${pkgs.ssh-to-age}/bin/ssh-to-age -private-key -i $HOME/.ssh/id_ed25519"
-      exec ${pkgs.sops}/bin/sops decrypt --extract '["abliteration-api-key"]' ${self + /secrets/ai.yaml}
-    '';
-
     claudeCodeVersion = "2.1.290";
 
     piModels = (pkgs.formats.json {}).generate "pi-models.json" {
@@ -107,7 +103,7 @@
       providers.abliteration = {
         baseUrl = "https://api.abliteration.ai/v1";
         api = "openai-completions";
-        apiKey = "!/etc/pi/abliteration-api-key";
+        apiKey = "!${pkgs.coreutils}/bin/cat ${config.sops.secrets.abliteration-api-key.path}";
         models = [
           {
             id = "abliterated-model-large-v2";
@@ -159,7 +155,10 @@
       pkgs.claude-code
     ];
 
-    environment.etc."pi/abliteration-api-key".source = abliterationApiKey;
+    sops.secrets.abliteration-api-key = {
+      sopsFile = self + /secrets/ai.yaml;
+      owner = ownerProfile.name;
+    };
 
     programs.pi.coding-agent = {
       enable = true;
