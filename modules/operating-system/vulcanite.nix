@@ -50,6 +50,10 @@ in {
           difficulty_bits = 7;
           stamp_bits = 24;
         };
+        delivery = {
+          call_user_upload_kbit_per_second = 15000;
+          call_user_upload_kbit_burst = 30000;
+        };
       };
     };
 
