@@ -2666,11 +2666,11 @@
         "systems": "systems_7"
       },
       "locked": {
-        "lastModified": 1795766603,
-        "narHash": "sha256-FnH3xkG+tCV98YE6Sb2eCOndzcHweHC9Hd9DY10+0YU=",
+        "lastModified": 1795967632,
+        "narHash": "sha256-yIJp8qgzqzBKYtA2WweMFr7nbSnu4t0ZehsLNDpCgvw=",
         "ref": "dev",
-        "rev": "dceb7fbf70d29ebb29333fe239274226dfe06784",
-        "revCount": 44,
+        "rev": "f26d4ba693946c6b5a87f93e2106de43b16205bf",
+        "revCount": 47,
         "type": "git",
         "url": "https://codeberg.org/vulcanite/vulcanite"
       },
