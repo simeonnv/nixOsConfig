@@ -68,6 +68,14 @@ in {
         };
       })
 
+      (lib.mkIf (config.services.vulcanite-server.enable or false) {
+        vulcanite-server.serviceConfig = harden {
+          MemoryDenyWriteExecute = true;
+          PrivateUsers = true;
+          ProcSubset = "pid";
+        };
+      })
+
       (lib.mkIf config.services.prowlarr.enable {
         prowlarr.serviceConfig = harden {
           PrivateUsers = true;

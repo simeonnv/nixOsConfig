@@ -2672,12 +2672,12 @@
         "rev": "f796ef4bcb5a7543f075585f99f03441cda51ab8",
         "revCount": 50,
         "type": "git",
-        "url": "https://codeberg.org/vulcanite/vulcanite"
+        "url": "https://git.fravs.org/simeon/vulcanite"
       },
       "original": {
         "ref": "dev",
         "type": "git",
-        "url": "https://codeberg.org/vulcanite/vulcanite"
+        "url": "https://git.fravs.org/simeon/vulcanite"
       }
     }
   },

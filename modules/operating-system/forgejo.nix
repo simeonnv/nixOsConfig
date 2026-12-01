@@ -31,6 +31,31 @@ in {
       mkdir -p $out
       cp ${./../../assets/forgejo/home.tmpl} $out/home.tmpl
     '';
+    runnerImage = pkgs.dockerTools.streamLayeredImage {
+      name = "nix-runner";
+      tag = "latest";
+      contents = with pkgs; [
+        dockerTools.binSh
+        dockerTools.usrBinEnv
+        dockerTools.caCertificates
+        dockerTools.fakeNss
+        bash
+        coreutils
+        curl
+        git
+        gnutar
+        gzip
+        jq
+        nodejs
+        config.nix.package
+      ];
+      extraCommands = "mkdir -m 1777 tmp";
+      config.Env = [
+        "NIX_REMOTE=daemon"
+        "NIX_CONFIG=experimental-features = nix-command flakes"
+        "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt"
+      ];
+    };
   in {
     systemd.tmpfiles.rules = [
       "L+ '${cfg.customDir}/public' - - - - ${customPublic}"
@@ -62,7 +87,16 @@ in {
           SSH_LISTEN_HOST = "127.0.0.1";
           SSH_LISTEN_PORT = sshPort;
         };
-        service.DISABLE_REGISTRATION = true;
+        service = {
+          DISABLE_REGISTRATION = false;
+          ALLOW_ONLY_EXTERNAL_REGISTRATION = true;
+          DEFAULT_ALLOW_CREATE_ORGANIZATION = false;
+        };
+        openid = {
+          ENABLE_OPENID_SIGNIN = false;
+          ENABLE_OPENID_SIGNUP = false;
+        };
+        oauth2_client.ENABLE_AUTO_REGISTRATION = true;
         session.COOKIE_SECURE = true;
         actions = {
           ENABLED = true;
@@ -95,6 +129,17 @@ in {
       '';
     };
 
+    systemd.services.forgejo-runner-image = {
+      wantedBy = ["multi-user.target"];
+      before = ["forgejo-runner-prodesk.service"];
+      path = [config.virtualisation.podman.package];
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = "${runnerImage} | podman load";
+    };
+
     systemd.services.forgejo-runner-prodesk = {
       after = ["forgejo-runner-register.service"];
       requires = ["forgejo-runner-register.service"];
@@ -103,7 +148,15 @@ in {
     services.forgejo-runner.instances.prodesk = {
       enable = true;
       settings = {
-        runner.labels = ["ubuntu-latest:host"];
+        runner = {
+          labels = ["ubuntu-latest:host" "nix:docker://localhost/nix-runner:latest"];
+          timeout = "12h";
+        };
+        container = {
+          network = "host";
+          options = "--volume /nix:/nix:ro";
+          valid_volumes = ["/nix"];
+        };
         server.connections.default = {
           url = "http://127.0.0.1:${toString httpPort}";
           uuid = runnerUuid;
