@@ -52,7 +52,7 @@ in {
       extraCommands = "mkdir -m 1777 tmp";
       config.Env = [
         "NIX_REMOTE=daemon"
-        "NIX_CONFIG=experimental-features = nix-command flakes"
+        "NIX_CONFIG=experimental-features = nix-command flakes\nmax-jobs = auto"
         "SSL_CERT_FILE=/etc/ssl/certs/ca-bundle.crt"
       ];
     };
@@ -101,6 +101,7 @@ in {
         actions = {
           ENABLED = true;
           DEFAULT_ACTIONS_URL = "github";
+          ENDLESS_TASK_TIMEOUT = "12h";
         };
         ui = {
           THEMES = "rose-pine";
