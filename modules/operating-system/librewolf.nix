@@ -85,6 +85,9 @@
           "browser.newtabpage.activity-stream.feeds.topsites" = true;
           "browser.newtabpage.activity-stream.showWeather" = false;
           "browser.topsites.contile.enabled" = false;
+          "privacy.resistFingerprinting" = false;
+          "privacy.fingerprintingProtection" = true;
+          "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme";
         };
 
         search = {

@@ -14,7 +14,7 @@
       appId = "io.mpv.Concord";
       network = true;
       hostNetwork = true;
-      state = [".cache/concord-mpv"];
+      state = [".local/state/concord-mpv"];
     };
   in {
     imports = [inputs.nixcord.homeModules.nixcord];
@@ -31,7 +31,7 @@
           wrapProgram $out/bin/concord \
             --prefix LD_LIBRARY_PATH : ${pkgs.lib.makeLibraryPath [pkgs.libglvnd]} \
             --prefix PATH : ${concordMpv}/bin \
-            --run 'export TMPDIR="$HOME/.cache/concord-mpv"; mkdir -p "$TMPDIR"'
+            --run 'export TMPDIR="$HOME/.local/state/concord-mpv"; mkdir -p "$TMPDIR"'
         '';
       })
       (self.lib.sandbox pkgs {

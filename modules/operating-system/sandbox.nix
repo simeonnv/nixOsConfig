@@ -114,6 +114,7 @@
               "/etc/fonts"
               "/etc/xdg"
               "/etc/alsa"
+              "/etc/static/alsa"
               "/etc/localtime"
               "/etc/zoneinfo"
               "/etc/machine-id"
