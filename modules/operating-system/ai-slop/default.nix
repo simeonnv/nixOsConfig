@@ -167,7 +167,7 @@
       pname = "pi-extensions";
       version = "0";
       src = ./pi-packages;
-      npmDepsHash = "sha256-wV4nunhYvAU/YQ18b9oKTYZfIWlv2AdlExWwtDTJhVA=";
+      npmDepsHash = "sha256-HbLtjvX+k3fKxDRshjOEvhz4EaT/NQfvVQnEkKQj7sc=";
 
       dontNpmBuild = true;
 
@@ -243,7 +243,7 @@
             "@gotgenes/pi-anthropic-auth"
             "@narumitw/pi-lsp"
             "@aliou/pi-processes"
-            "@yofriadi/pi-provider-antigravity"
+            "@cortexkit/pi-antigravity-auth"
           ];
         }
         // lib.optionalAttrs hasStylix {theme = "stylix";};

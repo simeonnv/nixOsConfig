@@ -49,7 +49,7 @@
           "--no-ra"
           "--no-map-gw"
           "--tcp-ns"
-          "auto"
+          "auto,1-65535"
           "--udp-ns"
           "none"
           "--tcp-ports"
