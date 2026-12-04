@@ -97,6 +97,22 @@
 
     claudeCodeVersion = "2.1.290";
 
+    vanadiumNodeCert = pkgs.writeText "vanadium-node.pem" ''
+      -----BEGIN CERTIFICATE-----
+      MIIB5jCCAYygAwIBAgIUEL+9QltPEgH39FZrA8ZHH0DWaZ8wCgYIKoZIzj0EAwIw
+      HDEaMBgGA1UEAwwRbm9kZS52YW5hZGl1bS54eXowHhcNMjYxMTI2MTkzNDMzWhcN
+      MjcxMTI2MTkzOTMzWjAcMRowGAYDVQQDDBFub2RlLnZhbmFkaXVtLnh5ejBZMBMG
+      ByqGSM49AgEGCCqGSM49AwEHA0IABNPZWC1ve509dW3TJjt4qHyj2wFVjYp3WLUm
+      MPeVe2MrCb5J1cA2brYXVyQdCCa00fCjMSAMYaVKuzh05oWRJ4OjgaswgagwLQYD
+      VR0RBCYwJIIRbm9kZS52YW5hZGl1bS54eXqCCWxvY2FsaG9zdIcEfwAAATASBgNV
+      HRMBAf8ECDAGAQH/AgEAMA4GA1UdDwEB/wQEAwIBhjAdBgNVHQ4EFgQUEAbsdyxI
+      ujqfVt/xkk90N+ng8GswHwYDVR0jBBgwFoAUEAbsdyxIujqfVt/xkk90N+ng8Gsw
+      EwYDVR0lBAwwCgYIKwYBBQUHAwEwCgYIKoZIzj0EAwIDSAAwRQIgBxTn+9Q0iaVN
+      MGUcWeOhUesWAeldtvrE20TxXu/y4IoCIQCc7cUzayoXrF/KT4ub47AwdqiXMwJ3
+      FzD4iBMHGnnGEQ==
+      -----END CERTIFICATE-----
+    '';
+
     piModels = (pkgs.formats.json {}).generate "pi-models.json" {
       providers.anthropic.headers."user-agent" = "claude-cli/${claudeCodeVersion}";
 
@@ -117,6 +133,29 @@
               input = 3;
               output = 5;
               cacheRead = 0.3;
+              cacheWrite = 0;
+            };
+          }
+        ];
+      };
+
+      providers.vanadium = {
+        baseUrl = "https://node.vanadium.xyz:8443/tool/core/v1";
+        api = "openai-completions";
+        apiKey = "!${pkgs.coreutils}/bin/cat ${config.sops.secrets.vanadium-api-token.path}";
+        headers."X-Swarm-Response-Format" = "openai";
+        models = [
+          {
+            id = "bit-core";
+            name = "Vanadium Core";
+            reasoning = false;
+            input = ["text"];
+            contextWindow = 262144;
+            maxTokens = 65536;
+            cost = {
+              input = 0;
+              output = 0;
+              cacheRead = 0;
               cacheWrite = 0;
             };
           }
@@ -160,6 +199,11 @@
       owner = ownerProfile.name;
     };
 
+    sops.secrets.vanadium-api-token = {
+      sopsFile = self + /secrets/ai.yaml;
+      owner = ownerProfile.name;
+    };
+
     programs.pi.coding-agent = {
       enable = true;
 
@@ -177,6 +221,7 @@
 
       environment.FFF_ENABLE_HOME_SCAN.value = "0";
       environment.PI_ANTHROPIC_AUTH_CLAUDE_CODE_VERSION.value = claudeCodeVersion;
+      environment.NODE_EXTRA_CA_CERTS.value = "${vanadiumNodeCert}";
 
       settings =
         {
