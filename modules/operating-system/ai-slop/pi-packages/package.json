@@ -4,7 +4,6 @@
   "dependencies": {
     "@aliou/pi-processes": "^0.13.6",
     "@bytetrue/pi-web-search": "^0.6.1",
-    "@cortexkit/pi-antigravity-auth": "^3.2.10",
     "@ff-labs/pi-fff": "^0.11.0",
     "@gotgenes/pi-anthropic-auth": "^3.6.0",
     "@narumitw/pi-lsp": "^0.49.12",
