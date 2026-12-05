@@ -1,6 +1,6 @@
 keys:
-  # personal key, derived from ~/.ssh/id_ed25519.pub via ssh-to-age - needed to edit secrets locally
-  - &simeon age1g092vf4c3sqnexvs6lv3ytrkagzad5cv7su9gznkgg4hh0g6vcasmk8zxq
+  - &simeon-rsa "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAEAQDEqLnsYoj3mrSbZkqXym41/cgqgrluH+7qhZ0+p3wuqt2SPCJYdt8ppWnguEu/GcXlFaf06IgwdTXxGbddQ3hcsuC1CmBGESNsDjD7bQaWO4gN+AO1JJ8AzlS/9i0DgPmm+20/aR3NeZoIaBDoOQnEOP2V9V2T8M58hKxKHNSCZoNIG+v1ytw7LAQMGBj4BPP5112iTnPzUmyCSwNnknMGu4mhdNffbhkRJnKRbJiVWLPvMySLxmT7coH8Rqlexyo3zN5DysTgqliTAdzKrcDd5H7u1LWNS+9xEkGLPDFKWg0c/TANmVi4CJ1TdpJ28EB8TOcRTRJnvtvtP9KUjYPLZecAeTJq95nIzOYUTZ2l0SOstaCAKS1zjFIzn9/L0GeQqooZE61Yy8qOTdSgJwo0eQBwvVe2tvdCmmhizV19aX7dnhp3DpmJD3wUH9liVt6t/zAtXKFpaB+DgN6QbQRGL43oVWhnso1eDeSFtPOzf8KCYseFh5bW1IaeVJdVnT5oWOsKWS9lljnd0Swt5r5vbKBOtXTGdepjq71UBbDorYmO+pU7Wjv8x3sYpyJjkGDP3ZLmgLp2TWpSHU7w7vNjIVjS3sX+I5RX/c99EyIxLGmknIYyTZnzOMwoe3vktOhpkUIqaN8qMBx2LgtO7CNy2q7Uwje7Zqc9Z/DfEj92OH5iDyB5AN0u/mFBbOLuwg36mvMgWgV1N6K705BNUalR+4p3IT/076VhLyfCEWLx/cFm7LAr//DWDMZyv+6+0C0pFXrI0/0QmLKGlAXDet3ZBR3lBXr8JaH42fUIXfu0Khim392vLZjJjeaHbrvWsMAxAb345DwRM9BzLUvoBIagL78YHkJFv7lSIGXaoI9v25GHAnMTAXvALCPoxPxNQTRgWHkYrPDsj0gynCYzSR6Cq6L/c79oatTfUbumgKSJ+0DvbjL4CDPGfyO/dGo6jvtRaz2tFi/t/YZBOPD7hkqOcsNlM7UUmgSWiFxzXBOqPeKOH61RMrn6Y3+iiLEwZH9NwCJaUqyA4qviXJUWHA7TTBiOFFZYzJrYtdeqCMd9qPHunRzekWsIwXuRy+rOP5gIKQ27ygzEZ5KJcmTqGM+QqeYKouhYAFVo1bFevnlGSxwiojGslqi4LD2lNgkKU7pMY0JFijcCotWYdRZAUiESTfoC93TYMM3lh38WqROsQHJNBZxDmrCJFF9hTzOUBCHspQUsdIsIqSQ74xtTRLGep1G1/Q6KdcvQVzLPIfRU4aU+ZMujC50Z5uEillVEkDL0QsEJWwzVkmT0SryAUbhoYa3Ibhb2Jirx+nfoOcpMQ1EbN5+rXjglC0ND3xkCQqDpSEmjcLFJDdLWGmhupSxj"
+  - &simeon-pq "age1pq13vtugywm58sydxmcj5pw7wxy6hz8hkdzzuedvela6jsxy7nu4erjvct9z6lu8suenfnfkyzzlfyn8v7z8y0d40q5yspzk9aqu824yzytfj98nver6yzjgrpeqvtfjcnm2r8cfzkgpqgms5n8k6s4xhn88z4mcajg4pgx6zd3m24g0h73nhxzwzkf0xykvadmsmzt76yydvfhkx33k260pqn7056zj332r7tfw6cn9zmuayucx5j52q6se5j3s00ayxfpazpa9vdg3sltyavj407q2wz29fvrg73fzhaeea4f4zqfj9ef52tgt0zq8kjmnhcq3t0ymyzry7ahj2d6hz73fc6yefqygalut097c6nuv87yyu0lh2dgz4jkhw9u0y2mrd2n4p4nvpz2qwyy22vau2dh8v04nylgs80z7v3pdpf2dkaeamef4apsv835cas44yzz6azvzx0g8tnmq9csup3vrjgc8fghl0ce507h5uz7n37dn5crynnntcqurdx35antkdh63gujd698e7ss260uh8lqjjz785e35kutsakstla0c7kp8ylxw7ugrhncj7m8fr5yw8kuqw3peeyeuj9vwdf60d7dfd0wa9t6d3clm7gx7jnq0qz9f2hg6jy574dln92fe74myxf4t99nmje3ve43za6e5xx2srzajwdzaqzupyew88axh9d5djyz57h003wrpxsz0qten8x4s6p00t6u7w7w34t0aax8syu50y6xq4td2w97sxp9dz6tel7fgpkeg620hyndha4cd7uzhjw3y497sunvrysj83snzf4swyzp8wnlcu5ljcurs7223kp3mk362xstrvdehf00trr50dav8t7seyg8c92twkef3fwwya3q556hpzsu4wwls8xytwff9vznc9x9xhhu55matgnkejamq279q2ft8eck5dfkz7mjzkqrz8rf4ejckzpjs6q65kw8a0zwy9xvv8wu9ec9ge6mjudc3e25w8u92u62hpgng70vy5sfq3jr8n640hy9p3y6hf08k228zaufley6g32ntmenkm28t33nuyefkynh85l5q7fsw3n4sk6g6vnnt0sz65ttz8ua4j3jndue2e5y6fcsuwcg5wtnh935fd5d4nztyxg4h3xfhqxzfqjvwj6yj4fdyp787epr2qwteyn7q394mjple6mfcn6j9t3uj2hxx4ws03mgt6fu70ft3t2xqq52mvhc26m8u62zflljqhvmexxtt8zwpa6k5dnxg3459afp5rvhsslzjurt70zzfr5f3zqtgs0rmyluqfazzay9uln4ean5qj5djqmsr89k87my62kmqvgxx3wrcxmpf2thcy7y6djur8jsvev3uf7ywsx0n04qeg65pe7hwg0hxj2c7vxwkddxp9jc4wn7je4xga2tj268y9kgryeyg5trjqw5adq80vagzlay0atz8ezj5swdrr9z2wayjeyqagqqvt3cwtnpaw3e2f6qw62qv6puh437j8d2gsjx4eqvw4vm3hmexd99keeqkkdtzqapctpg6dpmz5c7r85x4sjjppjqzlftll4ecclerqkftx7zdayfyzn4aweurpvlyadn4vat7ja89efchd6gzl6238ve0xxe2vcl20kp5l24gqckzp2tndey3c3jmyrrv2lqjm4pz67uv40tx7vqzgz4fg9jen4ucy5jrjys7qprvm5gm5rnc6guwfnc2q3zmp3wm8ds94c4vww42hr2tdtursr7sq66pcfm5jv2qlemuk6743ujade8jzq699cxqwlwvdpusxjsq7kgph8jw0s8hvq2zg2lcpae5xtju3u5dtkzxnfgy5cu4ma52l7rtm9m5nqfayth2wj3zmq3kgsrzmt4nqyrzt5xwqzpl7f9fsxz8ayuvsje0xyylpy2z7jkqyhc32xs"
   # host keys, derived from /etc/ssh/ssh_host_ed25519_key.pub via ssh-to-age
   - &gateway age1qrp4a7vj7rruz24k6wys4xhhmx7tt5d46ssgam6tfq8dr6d2apfs2r82x0
   - &prodesk-server age134ld5dwpszxl85jwyx64w5tl3u3ndljpplaelhpm5x7gxw973yeqstcrsh
@@ -8,14 +8,24 @@ keys:
 
 creation_rules:
   - path_regex: secrets/attic-push\.yaml$
+    shamir_threshold: 2
     key_groups:
       - age:
-          - *simeon
+          - *simeon-rsa
+          - *desktop
+      - age:
+          - *simeon-pq
           - *desktop
   - path_regex: secrets/.*
+    shamir_threshold: 2
     key_groups:
       - age:
-          - *simeon
+          - *simeon-rsa
+          - *gateway
+          - *prodesk-server
+          - *desktop
+      - age:
+          - *simeon-pq
           - *gateway
           - *prodesk-server
           - *desktop

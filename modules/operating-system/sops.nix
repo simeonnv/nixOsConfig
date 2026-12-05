@@ -9,7 +9,7 @@
     sops.age.keyFile = "/var/lib/sops-nix/key.txt";
     sops.age.generateKey = true;
 
-    environment.sessionVariables.SOPS_AGE_KEY_CMD = "${pkgs.ssh-to-age}/bin/ssh-to-age -private-key -i $HOME/.ssh/id_ed25519";
+    environment.sessionVariables.SOPS_AGE_KEY_FILE = "$HOME/.ssh/id_age_mlkem768x25519";
 
     environment.systemPackages = with pkgs; [
       sops

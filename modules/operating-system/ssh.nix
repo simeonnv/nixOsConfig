@@ -6,9 +6,16 @@
   ownerProfile,
   ...
 }: let
-  authorizedKeys = [ownerProfile.sshKey];
+  authorizedKeys = [
+    ownerProfile.sshMldsa44Ed25519Key
+    ownerProfile.sshRsa8192Key
+  ];
 in {
-  flake.nixosModules.ssh = {pkgs, ...}: {
+  flake.nixosModules.ssh = {
+    pkgs,
+    lib,
+    ...
+  }: {
     networking.firewall.allowedTCPPorts = [22];
     services.openssh = {
       enable = true;
@@ -17,6 +24,10 @@ in {
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
       };
+      extraConfig = lib.mkAfter ''
+        Match User ${ownerProfile.name}
+          AuthenticationMethods publickey,publickey
+      '';
     };
 
     users.users.${ownerProfile.name}.openssh.authorizedKeys.keys = authorizedKeys;
