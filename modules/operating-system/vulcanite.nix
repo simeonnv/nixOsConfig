@@ -37,7 +37,7 @@ in {
       enable = true;
       settings = {
         inherit domain;
-        listen = "127.0.0.1:${toString port}";
+        listen = "0.0.0.0:${toString port}";
         tls = {
           mode = "files";
           certificate = "${certificates}/fullchain.pem";
@@ -62,19 +62,18 @@ in {
       after = ["acme-${domain}.service"];
     };
 
-    services.rathole.settings.client.services.vulcanite = {
-      type = "udp";
-      local_addr = "127.0.0.1:${toString port}";
-    };
+    networking.firewall.interfaces.${self.lib.clusterNet.interface}.allowedUDPPorts = [port];
   };
 
   flake.nixosModules.vulcanite-gateway = {
-    services.rathole.settings.server.services.vulcanite = {
-      type = "udp";
-      bind_addr = "0.0.0.0:${toString port}";
-    };
-
     networking.firewall.allowedUDPPorts = [port];
+    networking.clusterWg.udpForwards = [
+      {
+        inherit port;
+        destinationAddr = self.lib.clusterNet.hosts.prodesk-server.ip;
+        destinationPort = port;
+      }
+    ];
   };
 
   flake.nixosModules.vulcanite = {

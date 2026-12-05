@@ -13,14 +13,10 @@
   prodesks = {
     prodesk-server = {
       hostname = "192.168.111.3";
-      sshTunnelPort = 2201;
     };
-    # prodesk-2 = {
-    #   hostname = "192.168.111.4";
-    # };
   };
 
-  sshTunnels = lib.mapAttrs (_: cfg: cfg.sshTunnelPort) prodesks // {desktop = 2202;};
+  sshTargets = removeAttrs self.lib.clusterNet.hosts ["gateway"];
 
   gatewayHost = config.flake.deploy.nodes.gateway.hostname;
 
@@ -47,7 +43,7 @@
           hardening
           deploy-target
           firefox-syncserver
-          rathole-client
+          wireguard-client
           syphoria
           forgejo
           jellyfin
@@ -63,7 +59,6 @@
           ({...}: {
             networking.hostName = name;
             disko.devices.disk.main.device = lib.mkIf (cfg ? disk) cfg.disk;
-            services.rathole.settings.client.services."ssh-${name}".local_addr = "127.0.0.1:22";
           })
         ]
         ++ (cfg.extraModules or []);
@@ -81,14 +76,6 @@ in {
   flake.nixosConfigurations = lib.mapAttrs mkProdesk prodesks;
   flake.deploy.nodes = lib.mapAttrs mkNode prodesks;
 
-  flake.nixosModules.gateway-ssh-tunnels = {
-    services.rathole.settings.server.services = lib.mapAttrs' (name: port:
-      lib.nameValuePair "ssh-${name}" {
-        bind_addr = "127.0.0.1:${toString port}";
-      })
-    sshTunnels;
-  };
-
   flake.homeModules.cluster-ssh = {
     programs.ssh = {
       enable = true;
@@ -98,24 +85,30 @@ in {
           gateway = {
             HostName = gatewayHost;
             User = ownerProfile.name;
+            ServerAliveInterval = 30;
+            ServerAliveCountMax = 3;
           };
         }
-        // lib.mapAttrs (name: port: {
-          HostName = "127.0.0.1";
-          Port = port;
+        // lib.mapAttrs (name: hostCfg: {
+          HostName = hostCfg.ip;
+          Port = 22;
           User = ownerProfile.name;
           ProxyJump = "gateway";
           HostKeyAlias = name;
+          ServerAliveInterval = 30;
+          ServerAliveCountMax = 3;
         })
-        sshTunnels
+        sshTargets
         // {
           media-admin = {
-            HostName = "127.0.0.1";
-            Port = prodesks.prodesk-server.sshTunnelPort;
+            HostName = self.lib.clusterNet.hosts.prodesk-server.ip;
+            Port = 22;
             User = ownerProfile.name;
             ProxyJump = "gateway";
             HostKeyAlias = "prodesk-server";
             SessionType = "none";
+            ServerAliveInterval = 30;
+            ServerAliveCountMax = 3;
             LocalForward = map (port: "${toString port} localhost:${toString port}") [8081 8989 7878 9696 6767];
           };
         };
@@ -182,12 +175,6 @@ in {
 
     networking.hostName = lib.mkDefault "prodesk-server";
     networking.networkmanager.enable = true;
-
-    services.rathole.settings.client = {
-      remote_addr = "51.195.40.164:2333";
-      transport.noise.remote_public_key = "y21qMm2k9/9gC60ZX5sgeNpUpL/oKUEdjaRY39GiSDs=";
-      services.firefox-sync.local_addr = "127.0.0.1:5000";
-    };
 
     time.timeZone = "Europe/Sofia";
 

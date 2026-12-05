@@ -79,12 +79,12 @@ in {
         server = {
           DOMAIN = domain;
           ROOT_URL = "https://${domain}/";
-          HTTP_ADDR = "127.0.0.1";
+          HTTP_ADDR = "0.0.0.0";
           HTTP_PORT = httpPort;
           START_SSH_SERVER = true;
           SSH_DOMAIN = domain;
           SSH_PORT = sshPort;
-          SSH_LISTEN_HOST = "127.0.0.1";
+          SSH_LISTEN_HOST = "0.0.0.0";
           SSH_LISTEN_PORT = sshPort;
         };
         service = {
@@ -167,20 +167,24 @@ in {
       hostPackages = with pkgs; [bash coreutils curl gawk gnused gnugrep findutils gnutar gzip nodejs wget config.nix.package];
     };
 
-    services.rathole.settings.client.services = {
-      forgejo-http.local_addr = "127.0.0.1:${toString httpPort}";
-      forgejo-ssh.local_addr = "127.0.0.1:${toString sshPort}";
-    };
+    networking.firewall.interfaces.${self.lib.clusterNet.interface}.allowedTCPPorts = [httpPort sshPort];
   };
 
   flake.nixosModules.forgejo-gateway = {
-    services.rathole.settings.server.services = {
-      forgejo-http.bind_addr = "127.0.0.1:${toString httpPort}";
-      forgejo-ssh.bind_addr = "0.0.0.0:${toString sshPort}";
+    services.haproxy = {
+      enable = true;
+      config = ''
+        frontend forgejo-ssh
+          bind :${toString sshPort}
+          default_backend forgejo-ssh-backend
+
+        backend forgejo-ssh-backend
+          server prodesk ${self.lib.clusterNet.hosts.prodesk-server.ip}:${toString sshPort}
+      '';
     };
 
     services.anubis.instances.forgejo = {
-      settings.TARGET = "http://127.0.0.1:${toString httpPort}";
+      settings.TARGET = "http://${self.lib.clusterNet.hosts.prodesk-server.ip}:${toString httpPort}";
       settings.DIFFICULTY = 5;
       policy.extraBots = [
         {import = "(data)/clients/git.yaml";}

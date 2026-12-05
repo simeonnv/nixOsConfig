@@ -32,8 +32,7 @@
         caddy
         anubis
         manifesto
-        rathole-server
-        gateway-ssh-tunnels
+        wireguard-gateway
         syphoria-gateway
         forgejo-gateway
         jellyfin-gateway
@@ -134,14 +133,12 @@
     '';
 
     services.caddy.virtualHosts."sync.fravs.org".extraConfig = ''
-      reverse_proxy 127.0.0.1:5000
+      reverse_proxy ${self.lib.clusterNet.hosts.prodesk-server.ip}:5000 {
+        transport http {
+          dial_timeout 5s
+        }
+      }
     '';
-
-    services.rathole.settings.server = {
-      bind_addr = "0.0.0.0:2333";
-      services.firefox-sync.bind_addr = "127.0.0.1:5000";
-    };
-    networking.firewall.allowedTCPPorts = [2333];
 
     time.timeZone = "Europe/Sofia";
 

@@ -1,7 +1,11 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
 
-{ownerProfile, ...}: let
+{
+  self,
+  ownerProfile,
+  ...
+}: let
   domain = "jellyfin.fravs.org";
   httpPort = 8096;
   root = "/srv/jellyfin";
@@ -55,14 +59,16 @@ in {
 
     systemd.services.jellyfin.unitConfig.RequiresMountsFor = [root];
 
-    services.rathole.settings.client.services.jellyfin.local_addr = "127.0.0.1:${toString httpPort}";
+    networking.firewall.interfaces.${self.lib.clusterNet.interface}.allowedTCPPorts = [httpPort];
   };
 
   flake.nixosModules.jellyfin-gateway = {
-    services.rathole.settings.server.services.jellyfin.bind_addr = "127.0.0.1:${toString httpPort}";
-
     services.caddy.virtualHosts.${domain}.extraConfig = ''
-      reverse_proxy 127.0.0.1:${toString httpPort}
+      reverse_proxy ${self.lib.clusterNet.hosts.prodesk-server.ip}:${toString httpPort} {
+        transport http {
+          dial_timeout 5s
+        }
+      }
     '';
   };
 }

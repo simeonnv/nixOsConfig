@@ -3,14 +3,24 @@
 
 {
   flake.nixosModules.nix-cache = {
+    config,
+    lib,
+    ...
+  }: let
+    isCacheHost = config.services.atticd.enable or false;
+  in {
     nix.settings = {
       trusted-users = ["root" "@wheel"];
-      extra-substituters = [
-        "https://pi.cachix.org"
-        "https://nix-community.cachix.org"
-        "https://devenv.cachix.org"
-        "https://cache.fravs.org/fravs"
-      ];
+      connect-timeout = 5;
+      stalled-download-timeout = 15;
+      fallback = true;
+      extra-substituters =
+        [
+          "https://pi.cachix.org"
+          "https://nix-community.cachix.org"
+          "https://devenv.cachix.org"
+        ]
+        ++ lib.optional (!isCacheHost) "https://cache.fravs.org/fravs";
       extra-trusted-public-keys = [
         "pi.cachix.org-1:lGeoGJaZ5ZDabuRzkcD5EBTNnDM4HJ1vqeOxlWk1Flk="
         "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="

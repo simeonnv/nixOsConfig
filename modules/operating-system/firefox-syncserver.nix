@@ -23,7 +23,7 @@
       secrets = config.sops.secrets."firefox-syncserver.env".path;
 
       settings = {
-        host = "127.0.0.1";
+        host = "0.0.0.0";
         port = 5000;
       };
 
@@ -36,5 +36,7 @@
         enableTLS = false;
       };
     };
+
+    networking.firewall.interfaces.${self.lib.clusterNet.interface}.allowedTCPPorts = [5000];
   };
 }

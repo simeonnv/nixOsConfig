@@ -29,7 +29,7 @@ in {
       enable = true;
       environmentFile = config.sops.secrets."attic.env".path;
       settings = {
-        listen = "127.0.0.1:${toString httpPort}";
+        listen = "0.0.0.0:${toString httpPort}";
         api-endpoint = "https://${domain}/";
         compression.type = "zstd";
         garbage-collection = {
@@ -67,14 +67,16 @@ in {
       '';
     };
 
-    services.rathole.settings.client.services.attic.local_addr = "127.0.0.1:${toString httpPort}";
+    networking.firewall.interfaces.${self.lib.clusterNet.interface}.allowedTCPPorts = [httpPort];
   };
 
   flake.nixosModules.attic-gateway = {
-    services.rathole.settings.server.services.attic.bind_addr = "127.0.0.1:${toString httpPort}";
-
     services.caddy.virtualHosts.${domain}.extraConfig = ''
-      reverse_proxy 127.0.0.1:${toString httpPort}
+      reverse_proxy ${self.lib.clusterNet.hosts.prodesk-server.ip}:${toString httpPort} {
+        transport http {
+          dial_timeout 5s
+        }
+      }
     '';
   };
 

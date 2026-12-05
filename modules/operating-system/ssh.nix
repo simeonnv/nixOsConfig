@@ -23,6 +23,8 @@ in {
         PermitRootLogin = "no";
         PasswordAuthentication = false;
         KbdInteractiveAuthentication = false;
+        ClientAliveInterval = 30;
+        ClientAliveCountMax = 3;
       };
       extraConfig = lib.mkAfter ''
         Match User ${ownerProfile.name}
