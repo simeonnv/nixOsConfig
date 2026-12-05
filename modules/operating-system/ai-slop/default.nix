@@ -97,6 +97,25 @@
 
     claudeCodeVersion = "2.1.290";
 
+    antigravityCliVersion = "1.5.25";
+
+    antigravityCli = pkgs.antigravity-cli.overrideAttrs {
+      version = antigravityCliVersion;
+      src = pkgs.fetchurl {
+        url = "https://github.com/google-antigravity/antigravity-cli/releases/download/${antigravityCliVersion}/agy_cli_${
+          {
+            x86_64-linux = "linux_x64";
+            aarch64-linux = "linux_arm64";
+          }.${pkgs.stdenv.hostPlatform.system}
+        }.tar.gz";
+        hash =
+          {
+            x86_64-linux = "sha256-G0YCi1ecnhTd/zUsql2SGk6ca9gc36k2q0xI7FwhchA=";
+            aarch64-linux = "sha256-sLIkWHLY0WY9YlZ+y4xYE4ySWXrKjrqrzfowsDv7kRU=";
+          }.${pkgs.stdenv.hostPlatform.system};
+      };
+    };
+
     vanadiumNodeCert = pkgs.writeText "vanadium-node.pem" ''
       -----BEGIN CERTIFICATE-----
       MIIB5jCCAYygAwIBAgIUEL+9QltPEgH39FZrA8ZHH0DWaZ8wCgYIKoZIzj0EAwIw
@@ -188,10 +207,11 @@
   in {
     imports = [inputs.pi.nixosModules.default];
 
-    nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) ["claude"];
+    nixpkgs.config.allowUnfreePredicate = pkg: builtins.elem (lib.getName pkg) ["claude" "antigravity-cli"];
     nixpkgs.overlays = [inputs.nix-claude-code.overlays.default];
     environment.systemPackages = [
       pkgs.claude-code
+      antigravityCli
     ];
 
     sops.secrets.abliteration-api-key = {
