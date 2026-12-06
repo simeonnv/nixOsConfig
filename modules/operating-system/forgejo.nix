@@ -72,7 +72,10 @@ in {
 
     services.forgejo = {
       enable = true;
-      package = pkgs-multiverse.version "forgejo" "17.0.1";
+      package = (pkgs-multiverse.version "forgejo" "17.0.1").overrideAttrs (old: {
+        patches = old.patches ++ [./../../assets/forgejo/mldsa44-ed25519.patch];
+        vendorHash = "sha256-Cn3SIGNiUiugqoAoPSLg6DBkRvVHq/uRuF2Ck0Tym2U=";
+      });
       database.type = "sqlite3";
       lfs.enable = true;
       settings = {
