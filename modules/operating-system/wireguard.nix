@@ -166,6 +166,10 @@ in {
               ExecStop = "-${nftBin} delete table ip wg_cluster";
             };
           };
+
+          haproxy = lib.mkIf config.services.haproxy.enable {
+            reloadTriggers = [config.environment.etc."haproxy.cfg".source];
+          };
         }
         // lib.mapAttrs' (name: peerCfg:
           lib.nameValuePair "wireguard-${iface}-peer-${name}" {
