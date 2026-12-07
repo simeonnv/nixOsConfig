@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
   inputs,
   self,
@@ -51,6 +50,7 @@
           attic
           nix-cache
           vulcanite-server
+          ai-slop
         ]
         ++ [
           inputs.home-manager.nixosModules.home-manager

@@ -79,7 +79,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    vulcanite.url = "git+https://git.fravs.org/simeon/vulcanite?ref=dev";
+    vulcanite.url = "git+https://git.fravs.org/simeon/vulcanite?ref=main";
 
     sops-nix = {
       url = "github:Mic92/sops-nix";
