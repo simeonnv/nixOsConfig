@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
   inputs,
   self,
@@ -95,26 +94,113 @@
       };
     };
 
+    rules = ''
+      Do not ever commit on git.
+      Always ask before doing a change.
+      Don't ever push to prod.
+      Dont ever write comments.
+      Ask questions when the goal is unclear.
+    '';
+
     claudeCodeVersion = "2.1.290";
 
     antigravityCliVersion = "1.5.25";
 
-    antigravityCli = pkgs.antigravity-cli.overrideAttrs {
+    antigravityCliUnwrapped = pkgs.antigravity-cli.overrideAttrs {
       version = antigravityCliVersion;
       src = pkgs.fetchurl {
         url = "https://github.com/google-antigravity/antigravity-cli/releases/download/${antigravityCliVersion}/agy_cli_${
           {
             x86_64-linux = "linux_x64";
             aarch64-linux = "linux_arm64";
-          }.${pkgs.stdenv.hostPlatform.system}
+          }.${
+            pkgs.stdenv.hostPlatform.system
+          }
         }.tar.gz";
         hash =
           {
             x86_64-linux = "sha256-G0YCi1ecnhTd/zUsql2SGk6ca9gc36k2q0xI7FwhchA=";
             aarch64-linux = "sha256-sLIkWHLY0WY9YlZ+y4xYE4ySWXrKjrqrzfowsDv7kRU=";
-          }.${pkgs.stdenv.hostPlatform.system};
+          }.${
+            pkgs.stdenv.hostPlatform.system
+          };
       };
     };
+
+    antigravityStatuslineFilter = pkgs.writeText "agy-statusline.jq" ''
+      def fmt_1d:
+        (. * 10 | round) as $t |
+        "\(($t / 10) | floor).\($t % 10)";
+
+      def fmt_tok:
+        if . >= 999500 then "\((. / 1000000) | fmt_1d)M"
+        elif . >= 99950 then "\((. / 1000) | round)k"
+        elif . >= 1000 then "\((. / 1000) | fmt_1d)k"
+        else "\(. | round)"
+        end;
+
+      (.context_window // {}) as $cw |
+      (($cw.used_percentage // 0) | if . < 0 then 0 else . end) as $pct |
+      (if $pct > 100 then 100 else $pct end) as $clamped |
+      ($cw.context_window_size // 0) as $max |
+      (if $max > 0 then ($pct / 100 * $max)
+       elif $cw.current_usage != null then
+         (($cw.current_usage.input_tokens // 0) + ($cw.current_usage.output_tokens // 0) + ($cw.current_usage.cache_creation_input_tokens // 0) + ($cw.current_usage.cache_read_input_tokens // 0))
+       else ($cw.total_input_tokens // 0)
+       end) as $used |
+      15 as $len |
+      (($clamped * $len / 100) | floor) as $full |
+      ((($clamped * $len) - ($full * 100)) | round) as $rem |
+      ([range(0; $len) |
+        if . < $full then "█"
+        elif . == $full then
+          if $rem >= 75 then "▓"
+          elif $rem >= 50 then "▒"
+          elif $rem >= 25 then "░"
+          else "·"
+          end
+        else "·"
+        end
+      ] | join("")) as $bar |
+      (if $pct >= 85 then "\u001b[91m"
+       elif $pct >= 60 then "\u001b[93m"
+       else "\u001b[96m"
+       end) as $col |
+      ($pct | fmt_1d) as $pct_str |
+      (if $max > 0 then " \u001b[90m(\($used | fmt_tok) / \($max | fmt_tok))"
+       elif $used > 0 then " \u001b[90m(\($used | fmt_tok))"
+       else ""
+       end) as $tok_str |
+      "\u001b[90mctx \($col)\($bar) \u001b[1;97m\($pct_str)%\u001b[0m\($tok_str)\u001b[0m"
+    '';
+
+    antigravityStatusline = pkgs.writeShellScript "agy-statusline" ''
+      ${pkgs.jq}/bin/jq -rf ${antigravityStatuslineFilter} 2>/dev/null || true
+    '';
+
+    antigravitySettings = (pkgs.formats.json {}).generate "agy-settings.json" {
+      verbosity = "high";
+      showThinking = true;
+      statusLine = {
+        type = "command";
+        command = "${antigravityStatusline}";
+        stack_with_default = true;
+      };
+    };
+
+    antigravityCli = pkgs.writeShellScriptBin "agy" ''
+      case "''${1-}" in
+        agent|agents|changelog|conversations|help|install|mcp|mic-serve|models|plugin|plugins|remote-control|update|usage)
+          exec ${antigravityCliUnwrapped}/bin/agy "$@"
+          ;;
+        acp)
+          exec ${antigravityCliUnwrapped}/bin/agy acp --dangerously-skip-permissions "''${@:2}"
+          ;;
+        *)
+          exec ${antigravityCliUnwrapped}/bin/agy --dangerously-skip-permissions --model gemini-4-carbon-high --settings ${antigravitySettings} "$@"
+          ;;
+      esac
+    '';
 
     vanadiumNodeCert = pkgs.writeText "vanadium-node.pem" ''
       -----BEGIN CERTIFICATE-----
@@ -224,16 +310,16 @@
       owner = ownerProfile.name;
     };
 
+    home-manager.sharedModules = [
+      {
+        home.file.".gemini/config/AGENTS.md".text = rules;
+      }
+    ];
+
     programs.pi.coding-agent = {
       enable = true;
 
-      rules = ''
-        Do not ever commit on git.
-        Always ask before doing a change.
-        Don't ever push to prod.
-        Dont ever write comments.
-        Ask questions when the goal is unclear.
-      '';
+      inherit rules;
 
       themes = lib.optional hasStylix piTheme;
 
