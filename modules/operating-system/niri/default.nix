@@ -282,7 +282,7 @@ in {
             shortcut = "2";
           }
         ];
-        location.address = lib.mkDefault "Sofia, Bulgaria";
+        location.address = lib.mkDefault "Burgas, Bulgaria";
         idle.behavior = {
           lock = {
             enabled = true;
