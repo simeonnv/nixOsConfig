@@ -12,6 +12,7 @@
       [
         nix-cache
         attic-push
+        nix-builder
         pkgs-stable
         pkgs-multiverse
         desktop
@@ -79,10 +80,37 @@
     hardware.enableAllFirmware = true;
     nixpkgs.config.allowUnfree = true;
 
-    services.udisks2.enable = true;
+    services = {
+      udisks2.enable = true;
+      flatpak.enable = true;
+      udev.extraRules = ''
+        ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", MODE="0666", GROUP="dialout"
+      '';
+    };
 
-    boot.supportedFilesystems = ["ntfs"];
-    networking.hostId = "8d285275";
+    boot = {
+      supportedFilesystems = ["ntfs"];
+      loader = {
+        grub = {
+          enable = true;
+          device = "nodev";
+          efiSupport = true;
+          efiInstallAsRemovable = true;
+        };
+        # boot.loader.systemd-boot.enable = false;
+        efi.canTouchEfiVariables = false;
+        efi.efiSysMountPoint = "/boot";
+      };
+    };
+    networking = {
+      hostId = "8d285275";
+      hostName = "desktop";
+      networkmanager.enable = true;
+      firewall = {
+        allowedTCPPorts = [6567 1420 7060];
+        allowedUDPPorts = [6567 1420 7060];
+      };
+    };
 
     fileSystems."/mnt/windows" = {
       device = "/dev/disk/by-uuid/FC6833A968336216";
@@ -90,14 +118,15 @@
       options = ["rw" "nofail" "uid=1000" "gid=100" "umask=022" "windows_names"];
     };
 
-    services.flatpak.enable = true;
     system.stateVersion = "25.11";
     # imports = [./_hardware-configuration.nix];
     home-manager.backupFileExtension = "backup";
-    home-manager.users.${ownerProfile.name} = {pkgs, ...}: {
-      home.username = ownerProfile.name;
-      home.homeDirectory = "/home/${ownerProfile.name}";
-      home.stateVersion = "25.11";
+    home-manager.users.${ownerProfile.name} = {...}: {
+      home = {
+        username = ownerProfile.name;
+        homeDirectory = "/home/${ownerProfile.name}";
+        stateVersion = "25.11";
+      };
       services.udiskie.enable = true;
       imports = with self.homeModules; [
         sway
@@ -119,17 +148,7 @@
       ];
     };
 
-    boot.loader.grub.enable = true;
-    boot.loader.grub.device = "nodev";
-    boot.loader.grub.efiSupport = true;
-    boot.loader.grub.efiInstallAsRemovable = true;
-    # boot.loader.systemd-boot.enable = false;
-    boot.loader.efi.canTouchEfiVariables = false;
-    boot.loader.efi.efiSysMountPoint = "/boot";
-
     programs.nix-ld.enable = true;
-    networking.hostName = "desktop";
-    networking.networkmanager.enable = true;
     # networking.wireless.enable = true;
     # networking.networkmanager.enable = false;
     # networking.connman.enable = true;
@@ -146,10 +165,6 @@
       pkgs.claude-code
     ];
 
-    networking.firewall = {
-      allowedTCPPorts = [6567 1420 7060];
-      allowedUDPPorts = [6567 1420 7060];
-    };
     # services.zerotierone = {
     #   enable = true;
     #   joinNetworks = [
@@ -162,9 +177,5 @@
       description = ownerProfile.name;
       extraGroups = ["networkmanager" "wheel" "dialout" "adbusers"];
     };
-
-    services.udev.extraRules = ''
-      ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", MODE="0666", GROUP="dialout"
-    '';
   };
 }

@@ -1,15 +1,9 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{
-  inputs,
-  ownerProfile,
-  ...
-}: {
+{ownerProfile, ...}: {
   flake.nixosModules.openrazer = {
     config,
     pkgs,
-    lib,
     ...
   }: {
     hardware.openrazer.enable = true;

@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {inputs, ...}: {
   flake.nixosModules.node = {
     pkgs,
@@ -35,13 +34,13 @@
       npm = pkgs.nodejs;
       npx = pkgs.nodejs;
       corepack = pkgs.nodejs;
-      pnpm = pkgs.pnpm;
+      inherit (pkgs) pnpm;
       pnpx = pkgs.pnpm;
       pn = pkgs.pnpm;
       pnx = pkgs.pnpm;
-      yarn = pkgs.yarn;
+      inherit (pkgs) yarn;
       yarnpkg = pkgs.yarn;
-      bun = pkgs.bun;
+      inherit (pkgs) bun;
       bunx = pkgs.bun;
     };
 

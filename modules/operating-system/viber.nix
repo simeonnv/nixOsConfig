@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {self, ...}: {
   flake.nixosModules.viber = {
     pkgs,

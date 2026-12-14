@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
   inputs,
   self,
@@ -12,6 +11,7 @@
     modules = with self.nixosModules;
       [
         nix-cache
+        nix-builder-client
         pkgs-stable
         pkgs-multiverse
         thinkpad-t480
@@ -78,9 +78,23 @@
       inputs.nixos-06cb-009a-fingerprint-sensor.nixosModules."06cb-009a-fingerprint-sensor"
     ];
 
-    services."06cb-009a-fingerprint-sensor" = {
-      enable = true;
-      backend = "python-validity";
+    services = {
+      "06cb-009a-fingerprint-sensor" = {
+        enable = true;
+        backend = "python-validity";
+      };
+      udisks2.enable = true;
+      flatpak.enable = true;
+      upower.enable = true;
+      logind.settings.Login = {
+        HandlePowerKey = "ignore";
+        HandlePowerKeyLongPress = "ignore";
+      };
+      udev.extraRules = ''
+        ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", MODE="0666", GROUP="dialout"
+        # the 06cb:009a sensor re-enumerates on resume; restart the driver when it reappears
+        ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="06cb", ATTR{idProduct}=="009a", TAG+="systemd", ENV{SYSTEMD_WANTS}+="python3-validity.service"
+      '';
     };
 
     systemd.services = let
@@ -142,20 +156,15 @@
     hardware.enableAllFirmware = true;
     nixpkgs.config.allowUnfree = true;
 
-    services.udisks2.enable = true;
-
-    services.flatpak.enable = true;
     system.stateVersion = "25.11";
     # imports = [./_hardware-configuration.nix];
     home-manager.backupFileExtension = "backup";
-    home-manager.users.${ownerProfile.name} = {
-      pkgs,
-      lib,
-      ...
-    }: {
-      home.username = ownerProfile.name;
-      home.homeDirectory = "/home/${ownerProfile.name}";
-      home.stateVersion = "25.11";
+    home-manager.users.${ownerProfile.name} = {...}: {
+      home = {
+        username = ownerProfile.name;
+        homeDirectory = "/home/${ownerProfile.name}";
+        stateVersion = "25.11";
+      };
       services.udiskie.enable = true;
       wm.input.touchpad.tap = false;
       wm.outputs."eDP-1".refresh = "60.010";
@@ -186,16 +195,28 @@
       ];
     };
 
-    boot.loader.grub.enable = true;
-    boot.loader.grub.device = "nodev";
-    boot.loader.grub.efiSupport = true;
-    # boot.loader.systemd-boot.enable = false;
-    boot.loader.efi.canTouchEfiVariables = true;
-    boot.loader.efi.efiSysMountPoint = "/boot";
+    boot = {
+      loader = {
+        grub = {
+          enable = true;
+          device = "nodev";
+          efiSupport = true;
+        };
+        # boot.loader.systemd-boot.enable = false;
+        efi.canTouchEfiVariables = true;
+        efi.efiSysMountPoint = "/boot";
+      };
+    };
 
     programs.nix-ld.enable = true;
-    networking.hostName = "t480";
-    networking.networkmanager.enable = true;
+    networking = {
+      hostName = "t480";
+      networkmanager.enable = true;
+      firewall = {
+        allowedTCPPorts = [6567 1420 7060];
+        allowedUDPPorts = [6567 1420 7060];
+      };
+    };
     # networking.wireless.enable = true;
     # networking.networkmanager.enable = false;
     # networking.connman.enable = true;
@@ -204,32 +225,15 @@
     # ];
 
     time.timeZone = "Europe/Sofia";
-    services.upower.enable = true;
-
-    services.logind.settings.Login = {
-      HandlePowerKey = "ignore";
-      HandlePowerKeyLongPress = "ignore";
-    };
 
     environment.systemPackages = [
       pkgs.usbutils
     ];
-
-    networking.firewall = {
-      allowedTCPPorts = [6567 1420 7060];
-      allowedUDPPorts = [6567 1420 7060];
-    };
 
     users.users.${ownerProfile.name} = {
       isNormalUser = true;
       description = ownerProfile.name;
       extraGroups = ["networkmanager" "wheel" "dialout" "adbusers"];
     };
-
-    services.udev.extraRules = ''
-      ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", MODE="0666", GROUP="dialout"
-      # the 06cb:009a sensor re-enumerates on resume; restart the driver when it reappears
-      ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="06cb", ATTR{idProduct}=="009a", TAG+="systemd", ENV{SYSTEMD_WANTS}+="python3-validity.service"
-    '';
   };
 }

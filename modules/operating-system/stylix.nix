@@ -1,7 +1,6 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{pkgs, ...}: {
+_: {
   flake.nixosModules.stylix = {
     lib,
     pkgs,
@@ -34,7 +33,7 @@
       # image = ./../../assets/blueLain.jpg;
       # image = ./../../assets/inabakumori.png;
       # image = ./../../assets/GLTStaircaseRosePine.png;
-      image = theme.image;
+      inherit (theme) image;
       polarity = config.stylixTheme;
 
       targets.grub.enable = false;

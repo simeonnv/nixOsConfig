@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
   inputs,
   self,
@@ -61,29 +60,43 @@
 
   flake.nixosModules.cf-sv = {pkgs, ...}: {
     nix.settings.experimental-features = ["nix-command" "flakes"];
-    hardware.enableAllFirmware = true;
-    hardware.cpu.intel.updateMicrocode = true;
+    hardware = {
+      enableAllFirmware = true;
+      cpu.intel.updateMicrocode = true;
+      graphics = {
+        enable = true;
+        extraPackages = [
+          pkgs.intel-media-driver
+          pkgs.vpl-gpu-rt
+        ];
+      };
+    };
     nixpkgs.config.allowUnfree = true;
 
-    hardware.graphics = {
-      enable = true;
-      extraPackages = [
-        pkgs.intel-media-driver
-        pkgs.vpl-gpu-rt
-      ];
-    };
     environment.sessionVariables.LIBVA_DRIVER_NAME = "iHD";
 
-    services.thermald.enable = true;
-    services.udisks2.enable = true;
+    services = {
+      thermald.enable = true;
+      udisks2.enable = true;
+      flatpak.enable = true;
+      upower.enable = true;
+      logind.settings.Login = {
+        HandlePowerKey = "ignore";
+        HandlePowerKeyLongPress = "ignore";
+      };
+      udev.extraRules = ''
+        ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", MODE="0666", GROUP="dialout"
+      '';
+    };
 
-    services.flatpak.enable = true;
     system.stateVersion = "25.11";
     home-manager.backupFileExtension = "backup";
     home-manager.users.${ownerProfile.name} = {...}: {
-      home.username = ownerProfile.name;
-      home.homeDirectory = "/home/${ownerProfile.name}";
-      home.stateVersion = "25.11";
+      home = {
+        username = ownerProfile.name;
+        homeDirectory = "/home/${ownerProfile.name}";
+        stateVersion = "25.11";
+      };
       services.udiskie.enable = true;
       imports = with self.homeModules; [
         sway
@@ -104,43 +117,40 @@
       ];
     };
 
-    boot.loader.grub.enable = true;
-    boot.loader.grub.device = "nodev";
-    boot.loader.grub.efiSupport = true;
-    boot.loader.efi.canTouchEfiVariables = true;
-    boot.loader.efi.efiSysMountPoint = "/boot";
+    boot = {
+      loader = {
+        grub = {
+          enable = true;
+          device = "nodev";
+          efiSupport = true;
+        };
+        efi.canTouchEfiVariables = true;
+        efi.efiSysMountPoint = "/boot";
+      };
+    };
 
     programs.nix-ld.enable = true;
-    networking.hostName = "cf-sv";
+    networking = {
+      hostName = "cf-sv";
+      networkmanager.enable = true;
+      firewall = {
+        allowedTCPPorts = [6567 1420 7060];
+        allowedUDPPorts = [6567 1420 7060];
+      };
+    };
     stylixTheme = "light";
-    networking.networkmanager.enable = true;
 
     time.timeZone = "Europe/Sofia";
-    services.upower.enable = true;
-
-    services.logind.settings.Login = {
-      HandlePowerKey = "ignore";
-      HandlePowerKeyLongPress = "ignore";
-    };
 
     environment.systemPackages = [
       pkgs.usbutils
       pkgs.pciutils
     ];
 
-    networking.firewall = {
-      allowedTCPPorts = [6567 1420 7060];
-      allowedUDPPorts = [6567 1420 7060];
-    };
-
     users.users.${ownerProfile.name} = {
       isNormalUser = true;
       description = ownerProfile.name;
       extraGroups = ["networkmanager" "wheel" "dialout" "adbusers" "cdrom"];
     };
-
-    services.udev.extraRules = ''
-      ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", MODE="0666", GROUP="dialout"
-    '';
   };
 }

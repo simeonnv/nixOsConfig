@@ -1,12 +1,7 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{pkgs, ...}: {
-  flake.homeModules.direnv = {
-    lib,
-    pkgs,
-    ...
-  }: {
+_: {
+  flake.homeModules.direnv = _: {
     programs.direnv = {
       enable = true;
       nix-direnv.enable = true;

@@ -1,12 +1,7 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{
-  pkgs,
-  ownerProfile,
-  ...
-}: {
-  flake.nixosModules.i2pd = {pkgs, ...}: {
+_: {
+  flake.nixosModules.i2pd = _: {
     services.i2pd = {
       enable = true;
       settings = {

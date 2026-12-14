@@ -1,8 +1,7 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{pkgs, ...}: {
-  flake.nixosModules.nh = {pkgs, ...}: {
+_: {
+  flake.nixosModules.nh = _: {
     programs.nh = {
       enable = true;
       clean.enable = true;

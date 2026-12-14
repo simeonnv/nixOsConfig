@@ -1,12 +1,7 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{
-  pkgs,
-  ownerProfile,
-  ...
-}: {
-  flake.nixosModules.nvidia = {pkgs, ...}: {
+_: {
+  flake.nixosModules.nvidia = _: {
     hardware.graphics = {
       enable = true;
       enable32Bit = true;

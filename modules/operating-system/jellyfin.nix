@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
   self,
   ownerProfile,
@@ -42,9 +41,11 @@ in {
       };
     };
 
-    users.groups.media = {};
-    users.users.jellyfin.extraGroups = ["media"];
-    users.users.${ownerProfile.name}.extraGroups = ["media"];
+    users = {
+      groups.media = {};
+      users.jellyfin.extraGroups = ["media"];
+      users.${ownerProfile.name}.extraGroups = ["media"];
+    };
 
     systemd.tmpfiles.settings.jellyfinRoot = {
       ${root}."d" = {

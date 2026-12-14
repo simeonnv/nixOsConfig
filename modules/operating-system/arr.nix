@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {self, ...}: let
   root = "/srv/jellyfin";
   requestDomain = "request.fravs.org";
@@ -17,89 +16,85 @@ in {
       group = "media";
     };
   in {
-    services.qbittorrent = {
-      enable = true;
-      group = "media";
-      profileDir = "${root}/qbittorrent";
-      webuiPort = qbittorrentPort;
-      serverConfig = {
-        LegalNotice.Accepted = true;
-        BitTorrent.Session = {
-          DefaultSavePath = "${root}/downloads";
-          TempPath = "${root}/downloads/incomplete";
-          TempPathEnabled = true;
-        };
-        Preferences.WebUI = {
-          Address = "127.0.0.1";
-          LocalHostAuth = false;
-        };
-      };
-    };
-
-    services.sonarr = {
-      enable = true;
-      group = "media";
-      dataDir = "${root}/sonarr";
-      settings = noLogin;
-    };
-
-    services.radarr = {
-      enable = true;
-      group = "media";
-      dataDir = "${root}/radarr";
-      settings = noLogin;
-    };
-
-    services.bazarr = {
-      enable = true;
-      group = "media";
-      dataDir = "${root}/bazarr";
-    };
-
-    services.prowlarr = {
-      enable = true;
-      dataDir = "${root}/prowlarr";
-      settings = noLogin;
-    };
-
-    services.flaresolverr.enable = true;
-
-    services.seerr = {
-      enable = true;
-      port = seerrPort;
-      stateRevision = 1;
-    };
-
-    systemd.tmpfiles.settings.arr = {
-      "${root}/qbittorrent"."d" = stateDir "qbittorrent";
-      "${root}/sonarr"."d" = stateDir "sonarr";
-      "${root}/radarr"."d" = stateDir "radarr";
-      "${root}/downloads"."d" = {
-        mode = "2775";
-        user = "qbittorrent";
+    services = {
+      qbittorrent = {
+        enable = true;
         group = "media";
+        profileDir = "${root}/qbittorrent";
+        webuiPort = qbittorrentPort;
+        serverConfig = {
+          LegalNotice.Accepted = true;
+          BitTorrent.Session = {
+            DefaultSavePath = "${root}/downloads";
+            TempPath = "${root}/downloads/incomplete";
+            TempPathEnabled = true;
+          };
+          Preferences.WebUI = {
+            Address = "127.0.0.1";
+            LocalHostAuth = false;
+          };
+        };
       };
-      "${root}/seerr"."d" = {
-        mode = "0700";
-        user = "root";
-        group = "root";
+      sonarr = {
+        enable = true;
+        group = "media";
+        dataDir = "${root}/sonarr";
+        settings = noLogin;
+      };
+      radarr = {
+        enable = true;
+        group = "media";
+        dataDir = "${root}/radarr";
+        settings = noLogin;
+      };
+      bazarr = {
+        enable = true;
+        group = "media";
+        dataDir = "${root}/bazarr";
+      };
+      prowlarr = {
+        enable = true;
+        dataDir = "${root}/prowlarr";
+        settings = noLogin;
+      };
+      flaresolverr.enable = true;
+      seerr = {
+        enable = true;
+        port = seerrPort;
+        stateRevision = 1;
       };
     };
 
-    systemd.mounts = [
-      {
-        what = "${root}/seerr";
-        where = "/var/lib/private/seerr";
-        options = "bind";
-        wantedBy = ["local-fs.target"];
-      }
-    ];
-
-    systemd.services = {
-      qbittorrent.serviceConfig.UMask = "0002";
-      sonarr.serviceConfig.UMask = lib.mkForce "0002";
-      radarr.serviceConfig.UMask = lib.mkForce "0002";
-      bazarr.serviceConfig.UMask = "0002";
+    systemd = {
+      tmpfiles.settings.arr = {
+        "${root}/qbittorrent"."d" = stateDir "qbittorrent";
+        "${root}/sonarr"."d" = stateDir "sonarr";
+        "${root}/radarr"."d" = stateDir "radarr";
+        "${root}/downloads"."d" = {
+          mode = "2775";
+          user = "qbittorrent";
+          group = "media";
+        };
+        "${root}/seerr"."d" = {
+          mode = "0700";
+          user = "root";
+          group = "root";
+        };
+      };
+      mounts = [
+        {
+          what = "${root}/seerr";
+          where = "/var/lib/private/seerr";
+          options = "bind";
+          wantedBy = ["local-fs.target"];
+        }
+      ];
+      services = {
+        qbittorrent.serviceConfig.UMask = "0002";
+        sonarr.serviceConfig.UMask = lib.mkForce "0002";
+        radarr.serviceConfig.UMask = lib.mkForce "0002";
+        bazarr.serviceConfig.UMask = "0002";
+      };
     };
 
     networking.firewall.interfaces.${self.lib.clusterNet.interface}.allowedTCPPorts = [seerrPort];

@@ -102,6 +102,98 @@
       Ask questions when the goal is unclear.
     '';
 
+    piRules =
+      rules
+      + ''
+        After each bash call, "[fs] changed: ..." lists files that changed. No such line means nothing changed.
+      '';
+
+    linguistVersion = "9.8.2";
+
+    linguistLanguages = pkgs.fetchurl {
+      url = "https://raw.githubusercontent.com/github-linguist/linguist/v${linguistVersion}/lib/linguist/languages.yml";
+      hash = "sha256-vZT0HpjLuiTM0KpDSfp4WpCOCgDa/cqHixS6PRTysO8=";
+    };
+
+    linguistDb = pkgs.runCommand "linguist-languages.json" {nativeBuildInputs = [pkgs.yq-go pkgs.jq];} ''
+      yq -o=json '.' ${linguistLanguages} | jq -c 'map_values({type, extensions: (.extensions // [])})' > $out
+    '';
+
+    finishCheck = {
+      maxRounds = 2;
+      timeoutSeconds = 300;
+      fallbackPath = lib.makeBinPath (with pkgs; [alejandra statix deadnix ruff cargo rustc rustfmt clippy biome pre-commit]);
+      languageDb = "${linguistDb}";
+      exempt = ["sh"];
+      languages = {
+        nix = {
+          extensions = ["nix"];
+          checks = [
+            {
+              name = "alejandra";
+              run = "alejandra --check {files}";
+              fix = "alejandra --quiet <files>";
+            }
+            {
+              name = "statix";
+              run = "statix check .";
+            }
+            {
+              name = "deadnix";
+              run = "deadnix --fail {files}";
+            }
+          ];
+        };
+        rust = {
+          extensions = ["rs"];
+          root = "Cargo.toml";
+          checks = [
+            {
+              name = "rustfmt";
+              run = "cargo fmt --all --check";
+              fix = "cargo fmt --all";
+              needs = ["cargo" "rustfmt"];
+            }
+            {
+              name = "clippy";
+              run = "cargo clippy --workspace --all-targets --quiet -- -D warnings";
+              needs = ["cargo" "cargo-clippy"];
+            }
+          ];
+        };
+        typescript = {
+          extensions = ["ts" "tsx" "mts" "cts" "js" "jsx" "mjs" "cjs"];
+          checks = [
+            {
+              name = "biome-lint";
+              run = "biome lint {files}";
+            }
+            {
+              name = "biome-format";
+              run = "biome format {files}";
+              fix = "biome format --write <files>";
+              requires = ["biome.json" "biome.jsonc"];
+            }
+          ];
+        };
+        python = {
+          extensions = ["py" "pyi"];
+          checks = [
+            {
+              name = "ruff";
+              run = "ruff check .";
+            }
+            {
+              name = "ruff-format";
+              run = "ruff format --check .";
+              fix = "ruff format .";
+              requires = ["ruff.toml" ".ruff.toml" "pyproject.toml:[tool.ruff"];
+            }
+          ];
+        };
+      };
+    };
+
     claudeCodeVersion = "2.1.290";
 
     antigravityCliVersion = "1.5.25";
@@ -219,52 +311,52 @@
     '';
 
     piModels = (pkgs.formats.json {}).generate "pi-models.json" {
-      providers.anthropic.headers."user-agent" = "claude-cli/${claudeCodeVersion}";
-
-      providers.abliteration = {
-        baseUrl = "https://api.abliteration.ai/v1";
-        api = "openai-completions";
-        apiKey = "!${pkgs.coreutils}/bin/cat ${config.sops.secrets.abliteration-api-key.path}";
-        models = [
-          {
-            id = "abliterated-model-large-v2";
-            name = "Abliterated Large v2 (GLM-5.3)";
-            reasoning = true;
-            thinkingLevelMap.off = "none";
-            input = ["text"];
-            contextWindow = 1000000;
-            maxTokens = 65536;
-            cost = {
-              input = 3;
-              output = 5;
-              cacheRead = 0.3;
-              cacheWrite = 0;
-            };
-          }
-        ];
-      };
-
-      providers.vanadium = {
-        baseUrl = "https://node.vanadium.xyz:8443/tool/core/v1";
-        api = "openai-completions";
-        apiKey = "!${pkgs.coreutils}/bin/cat ${config.sops.secrets.vanadium-api-token.path}";
-        headers."X-Swarm-Response-Format" = "openai";
-        models = [
-          {
-            id = "bit-core";
-            name = "Vanadium Core";
-            reasoning = false;
-            input = ["text"];
-            contextWindow = 262144;
-            maxTokens = 65536;
-            cost = {
-              input = 0;
-              output = 0;
-              cacheRead = 0;
-              cacheWrite = 0;
-            };
-          }
-        ];
+      providers = {
+        anthropic.headers."user-agent" = "claude-cli/${claudeCodeVersion}";
+        abliteration = {
+          baseUrl = "https://api.abliteration.ai/v1";
+          api = "openai-completions";
+          apiKey = "!${pkgs.coreutils}/bin/cat ${config.sops.secrets.abliteration-api-key.path}";
+          models = [
+            {
+              id = "abliterated-model-large-v2";
+              name = "Abliterated Large v2 (GLM-5.3)";
+              reasoning = true;
+              thinkingLevelMap.off = "none";
+              input = ["text"];
+              contextWindow = 1000000;
+              maxTokens = 65536;
+              cost = {
+                input = 3;
+                output = 5;
+                cacheRead = 0.3;
+                cacheWrite = 0;
+              };
+            }
+          ];
+        };
+        vanadium = {
+          baseUrl = "https://node.vanadium.xyz:8443/tool/core/v1";
+          api = "openai-completions";
+          apiKey = "!${pkgs.coreutils}/bin/cat ${config.sops.secrets.vanadium-api-token.path}";
+          headers."X-Swarm-Response-Format" = "openai";
+          models = [
+            {
+              id = "bit-core";
+              name = "Vanadium Core";
+              reasoning = false;
+              input = ["text"];
+              contextWindow = 262144;
+              maxTokens = 65536;
+              cost = {
+                input = 0;
+                output = 0;
+                cacheRead = 0;
+                cacheWrite = 0;
+              };
+            }
+          ];
+        };
       };
     };
 
@@ -313,7 +405,7 @@
     home-manager.sharedModules = [
       {
         home.file.".gemini/config/AGENTS.md".text = rules;
-        home.file.".pi/agent/AGENTS.md".text = rules;
+        home.file.".pi/agent/AGENTS.md".text = piRules;
       }
     ];
 
@@ -333,7 +425,7 @@
           defaultModel = "claude-fable-5-2";
           defaultThinkingLevel = "high";
 
-          extensions = ["-builtin:mcp"];
+          extensions = ["-builtin:mcp" "${./finish-check.ts}"];
 
           warnings.anthropicExtraUsage = false;
 
@@ -342,6 +434,8 @@
             includeProjectContext = true;
             autoCompaction = "overflow";
           };
+
+          "finish-check" = finishCheck;
 
           packages = map piPackage [
             "@sreetej510/pi-usage"

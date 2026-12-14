@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {self, ...}: let
   swayVersion = "1.12";
 in {
@@ -150,7 +149,9 @@ in {
           fi
         '';
       }
-      .${name};
+      .${
+        name
+      };
 
     swayCommand = key: b:
       if b.sway != null
@@ -164,14 +165,16 @@ in {
       else null;
 
     swayKey = key:
-      lib.optionalString (enabledBinds.${key}.allowWhenLocked) "--locked "
+      lib.optionalString enabledBinds.${key}.allowWhenLocked "--locked "
       + lib.concatMapStringsSep "+" (k:
         {
           Mod = swayCfg.config.modifier;
           Alt = "Mod1";
           Ctrl = "Control";
         }
-        .${k}
+        .${
+          k
+        }
         or k) (lib.splitString "+" key);
 
     onOff = b:
@@ -210,20 +213,56 @@ in {
       save_filename_format=screenshot-%Y%m%d-%H%M%S.png
     '';
 
-    services.mako = {
-      enable = true;
-      settings = {
-        default-timeout = 5000;
-        on-notify = "exec ${pkgs.pipewire}/bin/pw-play ${cfg.notificationSound}";
-      };
-      extraConfig = ''
-        [mode=do-not-disturb]
-        invisible=1
-        on-notify=none
+    services = {
+      mako = {
+        enable = true;
+        settings = {
+          default-timeout = 5000;
+          on-notify = "exec ${pkgs.pipewire}/bin/pw-play ${cfg.notificationSound}";
+        };
+        extraConfig = ''
+          [mode=do-not-disturb]
+          invisible=1
+          on-notify=none
 
-        [mode=do-not-disturb app-name=dnd-toggle]
-        invisible=0
-      '';
+          [mode=do-not-disturb app-name=dnd-toggle]
+          invisible=0
+        '';
+      };
+      swayidle = {
+        enable = true;
+        systemdTargets = ["sway-session.target"];
+        events = {
+          before-sleep = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
+          lock = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
+        };
+        timeouts = [
+          {
+            timeout = 300;
+            command = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
+          }
+          {
+            timeout = 600;
+            command = "${swaymsg} 'output * power off'";
+            resumeCommand = "${swaymsg} 'output * power on'";
+          }
+        ];
+      };
+      udiskie = {
+        enable = true;
+        automount = true;
+        notify = true;
+        tray = "never";
+        settings = {
+          program_options.file_manager = "thunar";
+          device_config = [
+            {
+              id_label = "keys";
+              options = ["noatime" "compress=zstd"];
+            }
+          ];
+        };
+      };
     };
 
     programs.i3status = {
@@ -278,42 +317,6 @@ in {
       settings = {
         indicator-idle-visible = true;
         show-failed-attempts = true;
-      };
-    };
-
-    services.swayidle = {
-      enable = true;
-      systemdTargets = ["sway-session.target"];
-      events = {
-        before-sleep = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
-        lock = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
-      };
-      timeouts = [
-        {
-          timeout = 300;
-          command = "${pkgs.swaylock}/bin/swaylock -f -c 000000";
-        }
-        {
-          timeout = 600;
-          command = "${swaymsg} 'output * power off'";
-          resumeCommand = "${swaymsg} 'output * power on'";
-        }
-      ];
-    };
-
-    services.udiskie = {
-      enable = true;
-      automount = true;
-      notify = true;
-      tray = "never";
-      settings = {
-        program_options.file_manager = "thunar";
-        device_config = [
-          {
-            id_label = "keys";
-            options = ["noatime" "compress=zstd"];
-          }
-        ];
       };
     };
 

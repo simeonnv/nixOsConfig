@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
   lib,
   config,
@@ -16,7 +15,7 @@
       inherit system;
       overlays = [
         inputs.deploy-rs.overlays.default
-        (final: prev: {
+        (_final: prev: {
           deploy-rs = {
             inherit (pkgs) deploy-rs;
             inherit (prev.deploy-rs) lib;

@@ -1,12 +1,7 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{pkgs, ...}: {
-  flake.nixosModules.git = {
-    lib,
-    pkgs,
-    ...
-  }: {
+_: {
+  flake.nixosModules.git = {pkgs, ...}: {
     environment.systemPackages = with pkgs; [git lazygit];
     programs.lazygit = {
       enable = true;
@@ -16,11 +11,7 @@
     };
   };
 
-  flake.homeModules.git = {
-    lib,
-    pkgs,
-    ...
-  }: {
+  flake.homeModules.git = _: {
     programs = {
       git = {
         enable = true;

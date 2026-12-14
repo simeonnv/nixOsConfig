@@ -1,8 +1,6 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
-  pkgs,
   inputs,
   ownerProfile,
   self,

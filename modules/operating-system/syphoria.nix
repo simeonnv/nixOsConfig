@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
   inputs,
   self,
@@ -64,17 +63,19 @@ in {
         server.listen = "0.0.0.0:${toString sshPort}";
         server.hostname = hostname;
         files.quota_mb = fileQuotaMb;
-        users.${ownerProfile.name} = {
-          ssh_keys = [ownerProfile.sshKey];
-          inherit domains;
-        };
-        users.gesha_batio = {
-          ssh_keys = [goshoProfile.sshKey];
-          inherit domains;
-        };
-        users.${sashoProfile.name} = {
-          ssh_keys = [sashoProfile.sshKey];
-          inherit domains;
+        users = {
+          ${ownerProfile.name} = {
+            ssh_keys = [ownerProfile.sshKey];
+            inherit domains;
+          };
+          gesha_batio = {
+            ssh_keys = [goshoProfile.sshKey];
+            inherit domains;
+          };
+          ${sashoProfile.name} = {
+            ssh_keys = [sashoProfile.sshKey];
+            inherit domains;
+          };
         };
       };
       stalwart = {

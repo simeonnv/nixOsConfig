@@ -51,7 +51,7 @@
         '';
       };
       profiles.${ownerProfile.name} = {
-        name = ownerProfile.name;
+        inherit (ownerProfile) name;
         isDefault = true;
 
         extensions = {

@@ -1,20 +1,11 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{pkgs, ...}: {
-  flake.nixosModules.jujutsu = {
-    lib,
-    pkgs,
-    ...
-  }: {
+_: {
+  flake.nixosModules.jujutsu = {pkgs, ...}: {
     environment.systemPackages = with pkgs; [jujutsu lazyjj jjui];
   };
 
-  flake.homeModules.jujutsu = {
-    lib,
-    pkgs,
-    ...
-  }: {
+  flake.homeModules.jujutsu = _: {
     programs = {
       jujutsu = {
         enable = true;

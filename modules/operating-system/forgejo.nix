@@ -57,12 +57,48 @@ in {
       ];
     };
   in {
-    systemd.tmpfiles.rules = [
-      "L+ '${cfg.customDir}/public' - - - - ${customPublic}"
-      "L+ '${cfg.customDir}/templates' - - - - ${customTemplates}"
-    ];
-
-    systemd.services.forgejo.restartTriggers = [customPublic customTemplates];
+    systemd = {
+      tmpfiles.rules = [
+        "L+ '${cfg.customDir}/public' - - - - ${customPublic}"
+        "L+ '${cfg.customDir}/templates' - - - - ${customTemplates}"
+      ];
+      services = {
+        forgejo.restartTriggers = [customPublic customTemplates];
+        forgejo-runner-register = {
+          wantedBy = ["multi-user.target"];
+          after = ["forgejo.service"];
+          requires = ["forgejo.service"];
+          before = ["forgejo-runner-prodesk.service"];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+            User = cfg.user;
+            UMask = "0077";
+          };
+          script = ''
+            f=${cfg.stateDir}/runner-token
+            s=$(cat "$f" 2>/dev/null || true)
+            [ "''${#s}" -eq 40 ] || s="${runnerId}$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
+            printf '%s' "$s" > "$f"
+            ${pkgs.lib.getExe cfg.package} --work-path ${cfg.stateDir} forgejo-cli actions register --name prodesk --secret-file "$f"
+          '';
+        };
+        forgejo-runner-image = {
+          wantedBy = ["multi-user.target"];
+          before = ["forgejo-runner-prodesk.service"];
+          path = [config.virtualisation.podman.package];
+          serviceConfig = {
+            Type = "oneshot";
+            RemainAfterExit = true;
+          };
+          script = "${runnerImage} | podman load";
+        };
+        forgejo-runner-prodesk = {
+          after = ["forgejo-runner-register.service"];
+          requires = ["forgejo-runner-register.service"];
+        };
+      };
+    };
 
     environment.systemPackages = [
       (pkgs.writeShellScriptBin "forgejo" ''
@@ -113,42 +149,6 @@ in {
       };
     };
 
-    systemd.services.forgejo-runner-register = {
-      wantedBy = ["multi-user.target"];
-      after = ["forgejo.service"];
-      requires = ["forgejo.service"];
-      before = ["forgejo-runner-prodesk.service"];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-        User = cfg.user;
-        UMask = "0077";
-      };
-      script = ''
-        f=${cfg.stateDir}/runner-token
-        s=$(cat "$f" 2>/dev/null || true)
-        [ "''${#s}" -eq 40 ] || s="${runnerId}$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
-        printf '%s' "$s" > "$f"
-        ${pkgs.lib.getExe cfg.package} --work-path ${cfg.stateDir} forgejo-cli actions register --name prodesk --secret-file "$f"
-      '';
-    };
-
-    systemd.services.forgejo-runner-image = {
-      wantedBy = ["multi-user.target"];
-      before = ["forgejo-runner-prodesk.service"];
-      path = [config.virtualisation.podman.package];
-      serviceConfig = {
-        Type = "oneshot";
-        RemainAfterExit = true;
-      };
-      script = "${runnerImage} | podman load";
-    };
-
-    systemd.services.forgejo-runner-prodesk = {
-      after = ["forgejo-runner-register.service"];
-      requires = ["forgejo-runner-register.service"];
-    };
-
     services.forgejo-runner.instances.prodesk = {
       enable = true;
       settings = {
@@ -174,49 +174,49 @@ in {
   };
 
   flake.nixosModules.forgejo-gateway = {
-    services.haproxy = {
-      enable = true;
-      config = ''
-        frontend forgejo-ssh
-          bind :${toString sshPort}
-          default_backend forgejo-ssh-backend
+    services = {
+      haproxy = {
+        enable = true;
+        config = ''
+          frontend forgejo-ssh
+            bind :${toString sshPort}
+            default_backend forgejo-ssh-backend
 
-        backend forgejo-ssh-backend
-          server prodesk ${self.lib.clusterNet.hosts.prodesk-server.ip}:${toString sshPort}
+          backend forgejo-ssh-backend
+            server prodesk ${self.lib.clusterNet.hosts.prodesk-server.ip}:${toString sshPort}
+        '';
+      };
+      anubis.instances.forgejo = {
+        settings.TARGET = "http://${self.lib.clusterNet.hosts.prodesk-server.ip}:${toString httpPort}";
+        settings.DIFFICULTY = 5;
+        policy.extraBots = [
+          {import = "(data)/clients/git.yaml";}
+          {import = "(data)/apps/gitea-rss-feeds.yaml";}
+        ];
+        policy.settings = {
+          store = {
+            backend = "bbolt";
+            parameters.path = "/var/lib/anubis-forgejo/anubis.bdb";
+          };
+          thresholds = [
+            {
+              name = "challenge";
+              expression = "weight > 0";
+              action = "CHALLENGE";
+              challenge = {
+                algorithm = "fast";
+                difficulty = 5;
+              };
+            }
+          ];
+        };
+      };
+      caddy.virtualHosts.${domain}.extraConfig = ''
+        reverse_proxy unix//run/anubis/anubis-forgejo/anubis.sock {
+          header_up X-Real-Ip {client_ip}
+        }
       '';
     };
-
-    services.anubis.instances.forgejo = {
-      settings.TARGET = "http://${self.lib.clusterNet.hosts.prodesk-server.ip}:${toString httpPort}";
-      settings.DIFFICULTY = 5;
-      policy.extraBots = [
-        {import = "(data)/clients/git.yaml";}
-        {import = "(data)/apps/gitea-rss-feeds.yaml";}
-      ];
-      policy.settings = {
-        store = {
-          backend = "bbolt";
-          parameters.path = "/var/lib/anubis-forgejo/anubis.bdb";
-        };
-        thresholds = [
-          {
-            name = "challenge";
-            expression = "weight > 0";
-            action = "CHALLENGE";
-            challenge = {
-              algorithm = "fast";
-              difficulty = 5;
-            };
-          }
-        ];
-      };
-    };
-
-    services.caddy.virtualHosts.${domain}.extraConfig = ''
-      reverse_proxy unix//run/anubis/anubis-forgejo/anubis.sock {
-        header_up X-Real-Ip {client_ip}
-      }
-    '';
 
     networking.firewall.allowedTCPPorts = [sshPort];
   };

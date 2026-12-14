@@ -1,6 +1,5 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {ownerProfile, ...}: {
   flake.nixosModules.caddy = {lib, ...}: let
     cloudflareIps = [
@@ -30,7 +29,7 @@
   in {
     services.caddy = {
       enable = true;
-      email = ownerProfile.email;
+      inherit (ownerProfile) email;
       globalConfig = ''
         servers {
           trusted_proxies static ${lib.concatStringsSep " " cloudflareIps}

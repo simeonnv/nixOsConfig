@@ -17,6 +17,15 @@ creation_rules:
       - age:
           - *simeon-pq
           - *desktop
+  - path_regex: secrets/nix-builder\.yaml$
+    shamir_threshold: 2
+    key_groups:
+      - age:
+          - *simeon-rsa
+          - *t480
+      - age:
+          - *simeon-pq
+          - *t480
   - path_regex: secrets/.*
     shamir_threshold: 2
     key_groups:

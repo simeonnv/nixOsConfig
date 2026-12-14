@@ -98,60 +98,60 @@
             inherit x11;
           };
 
-          bind.rw =
-            map (path: sloth.mkdir (resolve path)) state
-            ++ map resolve rw
-            ++ [
-              [(sloth.mkdir sloth.appCacheDir) sloth.xdgCacheHome]
-              (runtime "dconf")
-              [(runtime "doc/by-app/${appId}") (runtime "doc")]
+          bind = {
+            rw =
+              map (path: sloth.mkdir (resolve path)) state
+              ++ map resolve rw
+              ++ [
+                [(sloth.mkdir sloth.appCacheDir) sloth.xdgCacheHome]
+                (runtime "dconf")
+                [(runtime "doc/by-app/${appId}") (runtime "doc")]
+              ];
+            ro = map resolve (ro
+              ++ [
+                "/run/current-system"
+                "/etc/profiles/per-user"
+                "/etc/fonts"
+                "/etc/xdg"
+                "/etc/alsa"
+                "/etc/static/alsa"
+                "/etc/egl"
+                "/etc/static/egl"
+                "/etc/localtime"
+                "/etc/zoneinfo"
+                "/etc/machine-id"
+                "/etc/passwd"
+                "/etc/group"
+                "/etc/nsswitch.conf"
+                "/sys/block"
+                "/sys/bus"
+                "/sys/class"
+                "/sys/dev"
+                "/sys/devices"
+                ".nix-profile"
+                ".icons"
+                ".themes"
+                ".gtkrc-2.0"
+                ".local/share/icons"
+                ".local/share/fonts"
+                ".config/fontconfig"
+                ".config/gtk-2.0"
+                ".config/gtk-3.0"
+                ".config/gtk-4.0"
+                ".config/dconf"
+                ".config/qt5ct"
+                ".config/qt6ct"
+                ".config/Kvantum"
+                ".config/kdeglobals"
+              ]);
+            dev = [
+              "/dev/nvidiactl"
+              "/dev/nvidia0"
+              "/dev/nvidia-modeset"
+              "/dev/nvidia-uvm"
+              "/dev/nvidia-uvm-tools"
             ];
-
-          bind.ro = map resolve (ro
-            ++ [
-              "/run/current-system"
-              "/etc/profiles/per-user"
-              "/etc/fonts"
-              "/etc/xdg"
-              "/etc/alsa"
-              "/etc/static/alsa"
-              "/etc/egl"
-              "/etc/static/egl"
-              "/etc/localtime"
-              "/etc/zoneinfo"
-              "/etc/machine-id"
-              "/etc/passwd"
-              "/etc/group"
-              "/etc/nsswitch.conf"
-              "/sys/block"
-              "/sys/bus"
-              "/sys/class"
-              "/sys/dev"
-              "/sys/devices"
-              ".nix-profile"
-              ".icons"
-              ".themes"
-              ".gtkrc-2.0"
-              ".local/share/icons"
-              ".local/share/fonts"
-              ".config/fontconfig"
-              ".config/gtk-2.0"
-              ".config/gtk-3.0"
-              ".config/gtk-4.0"
-              ".config/dconf"
-              ".config/qt5ct"
-              ".config/qt6ct"
-              ".config/Kvantum"
-              ".config/kdeglobals"
-            ]);
-
-          bind.dev = [
-            "/dev/nvidiactl"
-            "/dev/nvidia0"
-            "/dev/nvidia-modeset"
-            "/dev/nvidia-uvm"
-            "/dev/nvidia-uvm-tools"
-          ];
+          };
         };
       };
     };

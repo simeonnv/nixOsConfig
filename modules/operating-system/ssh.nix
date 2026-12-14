@@ -1,21 +1,12 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
-{
-  pkgs,
-  ownerProfile,
-  ...
-}: let
+{ownerProfile, ...}: let
   authorizedKeys = [
     ownerProfile.sshMldsa44Ed25519Key
     ownerProfile.sshRsa8192Key
   ];
 in {
-  flake.nixosModules.ssh = {
-    pkgs,
-    lib,
-    ...
-  }: {
+  flake.nixosModules.ssh = {lib, ...}: {
     networking.firewall.allowedTCPPorts = [22];
     services.openssh = {
       enable = true;

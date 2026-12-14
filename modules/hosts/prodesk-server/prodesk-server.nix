@@ -49,6 +49,7 @@
           arr
           attic
           nix-cache
+          nix-builder
           vulcanite-server
           ai-slop
         ]
@@ -56,7 +57,7 @@
           inputs.home-manager.nixosModules.home-manager
           inputs.disko.nixosModules.disko
           ./_disko.nix
-          ({...}: {
+          (_: {
             networking.hostName = name;
             disko.devices.disk.main.device = lib.mkIf (cfg ? disk) cfg.disk;
           })
@@ -64,7 +65,7 @@
         ++ (cfg.extraModules or []);
     };
 
-  mkNode = name: cfg: {
+  mkNode = name: _cfg: {
     hostname = name;
     profiles.system = {
       user = "root";
@@ -73,124 +74,131 @@
     };
   };
 in {
-  flake.nixosConfigurations = lib.mapAttrs mkProdesk prodesks;
-  flake.deploy.nodes = lib.mapAttrs mkNode prodesks;
-
-  flake.homeModules.cluster-ssh = {
-    programs.ssh = {
-      enable = true;
-      enableDefaultConfig = false;
-      settings =
-        {
-          gateway = {
-            HostName = gatewayHost;
-            User = ownerProfile.name;
-            ServerAliveInterval = 30;
-            ServerAliveCountMax = 3;
-          };
-        }
-        // lib.mapAttrs (name: hostCfg: {
-          HostName = hostCfg.ip;
-          Port = 22;
-          User = ownerProfile.name;
-          ProxyJump = "gateway";
-          HostKeyAlias = name;
-          ServerAliveInterval = 30;
-          ServerAliveCountMax = 3;
-        })
-        sshTargets
-        // {
-          media-admin = {
-            HostName = self.lib.clusterNet.hosts.prodesk-server.ip;
+  flake = {
+    nixosConfigurations = lib.mapAttrs mkProdesk prodesks;
+    deploy.nodes = lib.mapAttrs mkNode prodesks;
+    homeModules.cluster-ssh = {
+      programs.ssh = {
+        enable = true;
+        enableDefaultConfig = false;
+        settings =
+          {
+            gateway = {
+              HostName = gatewayHost;
+              User = ownerProfile.name;
+              ServerAliveInterval = 30;
+              ServerAliveCountMax = 3;
+            };
+          }
+          // lib.mapAttrs (name: hostCfg: {
+            HostName = hostCfg.ip;
             Port = 22;
             User = ownerProfile.name;
             ProxyJump = "gateway";
-            HostKeyAlias = "prodesk-server";
-            SessionType = "none";
+            HostKeyAlias = name;
             ServerAliveInterval = 30;
             ServerAliveCountMax = 3;
-            LocalForward = map (port: "${toString port} localhost:${toString port}") [8081 8989 7878 9696 6767];
+          })
+          sshTargets
+          // {
+            media-admin = {
+              HostName = self.lib.clusterNet.hosts.prodesk-server.ip;
+              Port = 22;
+              User = ownerProfile.name;
+              ProxyJump = "gateway";
+              HostKeyAlias = "prodesk-server";
+              SessionType = "none";
+              ServerAliveInterval = 30;
+              ServerAliveCountMax = 3;
+              LocalForward = map (port: "${toString port} localhost:${toString port}") [8081 8989 7878 9696 6767];
+            };
           };
-        };
-    };
-  };
-
-  flake.nixosModules.prodesk-server = {
-    nix.settings.experimental-features = ["nix-command" "flakes"];
-    hardware.enableAllFirmware = true;
-    hardware.cpu.amd.updateMicrocode = true;
-    networking.firewall.enable = true;
-
-    system.stateVersion = "25.11";
-    home-manager.backupFileExtension = "backup";
-    home-manager.users.${ownerProfile.name} = {
-      home.username = ownerProfile.name;
-      home.homeDirectory = "/home/${ownerProfile.name}";
-      home.stateVersion = "25.11";
-      imports = with self.homeModules; [
-        helix
-        fastfetch
-        git
-        yazi
-        btop
-        zsh
-        eza
-        zellij
-        direnv
-      ];
-    };
-
-    nixpkgs.config.allowUnfree = true;
-
-    boot.loader.systemd-boot.enable = true;
-    boot.loader.efi.canTouchEfiVariables = true;
-    boot.kernelParams = ["consoleblank=60"];
-
-    services.logind.settings = {
-      Login = {
-        LidSwitchIgnoreInhibit = "no";
-        HandleLidSwitch = "ignore";
-        HandleLidSwitchExternalPower = "ignore";
-        HandleLidSwitchDocked = "ignore";
       };
     };
-    powerManagement.enable = true;
-    systemd.targets.sleep.enable = false;
-    systemd.targets.suspend.enable = false;
-    systemd.targets.hibernate.enable = false;
-    systemd.targets.hybrid-sleep.enable = false;
+    nixosModules.prodesk-server = {
+      nix.settings.experimental-features = ["nix-command" "flakes"];
+      hardware.enableAllFirmware = true;
+      hardware.cpu.amd.updateMicrocode = true;
+      networking = {
+        firewall.enable = true;
+        hostName = lib.mkDefault "prodesk-server";
+        networkmanager.enable = true;
+      };
 
-    systemd.services.bios-power-on-after-loss = {
-      wantedBy = ["multi-user.target"];
-      serviceConfig.Type = "oneshot";
-      script = ''
-        base="/sys/class/firmware-attributes/hp-bioscfg"
-        attr="$base/attributes/After Power Loss/current_value"
-        if [ -e "$attr" ] && [ "$(cat "$attr")" != "Power On" ]; then
-          echo "placeholder" > "$base/authentication/Setup Password/current_password"
-          echo "Power On" > "$attr"
-        fi
-      '';
-    };
+      system.stateVersion = "25.11";
+      home-manager.backupFileExtension = "backup";
+      home-manager.users.${ownerProfile.name} = {
+        home = {
+          username = ownerProfile.name;
+          homeDirectory = "/home/${ownerProfile.name}";
+          stateVersion = "25.11";
+        };
+        imports = with self.homeModules; [
+          helix
+          fastfetch
+          git
+          yazi
+          btop
+          zsh
+          eza
+          zellij
+          direnv
+        ];
+      };
 
-    networking.hostName = lib.mkDefault "prodesk-server";
-    networking.networkmanager.enable = true;
+      nixpkgs.config.allowUnfree = true;
 
-    time.timeZone = "Europe/Sofia";
+      boot = {
+        loader.systemd-boot.enable = true;
+        loader.efi.canTouchEfiVariables = true;
+        kernelParams = ["consoleblank=60"];
+      };
 
-    services.tor = {
-      enable = true;
-    };
+      services.logind.settings = {
+        Login = {
+          LidSwitchIgnoreInhibit = "no";
+          HandleLidSwitch = "ignore";
+          HandleLidSwitchExternalPower = "ignore";
+          HandleLidSwitchDocked = "ignore";
+        };
+      };
+      powerManagement.enable = true;
+      systemd = {
+        targets = {
+          sleep.enable = false;
+          suspend.enable = false;
+          hibernate.enable = false;
+          hybrid-sleep.enable = false;
+        };
+        services.bios-power-on-after-loss = {
+          wantedBy = ["multi-user.target"];
+          serviceConfig.Type = "oneshot";
+          script = ''
+            base="/sys/class/firmware-attributes/hp-bioscfg"
+            attr="$base/attributes/After Power Loss/current_value"
+            if [ -e "$attr" ] && [ "$(cat "$attr")" != "Power On" ]; then
+              echo "placeholder" > "$base/authentication/Setup Password/current_password"
+              echo "Power On" > "$attr"
+            fi
+          '';
+        };
+        services.tor = {
+          wants = ["systemd-resolved.service"];
+          after = ["systemd-resolved.service"];
+        };
+      };
 
-    systemd.services.tor = {
-      wants = ["systemd-resolved.service"];
-      after = ["systemd-resolved.service"];
-    };
+      time.timeZone = "Europe/Sofia";
 
-    users.users.${ownerProfile.name} = {
-      isNormalUser = true;
-      description = ownerProfile.name;
-      extraGroups = ["networkmanager" "wheel"];
+      services.tor = {
+        enable = true;
+      };
+
+      users.users.${ownerProfile.name} = {
+        isNormalUser = true;
+        description = ownerProfile.name;
+        extraGroups = ["networkmanager" "wheel"];
+      };
     };
   };
 }

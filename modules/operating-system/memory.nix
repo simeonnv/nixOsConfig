@@ -1,39 +1,37 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
   flake.nixosModules.memory = {
-    systemd.oomd = {
-      enable = true;
-      enableRootSlice = true;
-      enableSystemSlice = true;
-      enableUserSlices = true;
-      settings.OOM = {
-        DefaultMemoryPressureDurationSec = "10s";
-        SwapUsedLimit = "90%";
+    systemd = {
+      oomd = {
+        enable = true;
+        enableRootSlice = true;
+        enableSystemSlice = true;
+        enableUserSlices = true;
+        settings.OOM = {
+          DefaultMemoryPressureDurationSec = "10s";
+          SwapUsedLimit = "90%";
+        };
       };
-    };
-
-    systemd.slices.user.sliceConfig = {
-      ManagedOOMMemoryPressureLimit = "50%";
-      MemoryMin = "512M";
-    };
-
-    systemd.units."user-.slice" = {
-      overrideStrategy = "asDropin";
-      text = ''
-        [Slice]
-        MemoryMin=512M
-      '';
-    };
-
-    systemd.units."session-.scope" = {
-      overrideStrategy = "asDropin";
-      text = ''
-        [Scope]
-        MemoryMin=512M
-        ManagedOOMPreference=omit
-      '';
+      slices.user.sliceConfig = {
+        ManagedOOMMemoryPressureLimit = "50%";
+        MemoryMin = "512M";
+      };
+      units."user-.slice" = {
+        overrideStrategy = "asDropin";
+        text = ''
+          [Slice]
+          MemoryMin=512M
+        '';
+      };
+      units."session-.scope" = {
+        overrideStrategy = "asDropin";
+        text = ''
+          [Scope]
+          MemoryMin=512M
+          ManagedOOMPreference=omit
+        '';
+      };
     };
 
     zramSwap = {

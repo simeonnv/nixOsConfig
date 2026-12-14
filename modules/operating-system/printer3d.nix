@@ -1,12 +1,7 @@
 # Copyright 2026 Simeon Vangelov
 # SPDX-License-Identifier: MIT
-
 {
-  flake.nixosModules.printer3d = {
-    pkgs,
-    pkgs-stable,
-    ...
-  }: {
+  flake.nixosModules.printer3d = {pkgs-stable, ...}: {
     environment.systemPackages = [
       # unstable's setuptools 82 removed pkg_resources, which octoprint's
       # bundled plugins still import at build time; take octoprint from
