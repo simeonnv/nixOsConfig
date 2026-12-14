@@ -136,11 +136,12 @@
             }
             {
               name = "statix";
-              run = "statix check .";
+              run = ''rc=0; for f in {files}; do statix check "$f" || rc=1; done; exit $rc'';
             }
             {
               name = "deadnix";
               run = "deadnix --fail {files}";
+              fix = "deadnix --edit <files>";
             }
           ];
         };
@@ -151,12 +152,14 @@
             {
               name = "rustfmt";
               run = "cargo fmt --all --check";
-              fix = "cargo fmt --all";
+              fix = "rustfmt --edition <edition from Cargo.toml> <files>";
+              split = "^Diff in ";
               needs = ["cargo" "rustfmt"];
             }
             {
               name = "clippy";
               run = "cargo clippy --workspace --all-targets --quiet -- -D warnings";
+              keep = "^error\\[E[0-9]+\\]";
               needs = ["cargo" "cargo-clippy"];
             }
           ];
@@ -181,12 +184,13 @@
           checks = [
             {
               name = "ruff";
-              run = "ruff check .";
+              run = "ruff check --force-exclude {files}";
+              fix = "ruff check --fix <files>";
             }
             {
               name = "ruff-format";
-              run = "ruff format --check .";
-              fix = "ruff format .";
+              run = "ruff format --check --force-exclude {files}";
+              fix = "ruff format <files>";
               requires = ["ruff.toml" ".ruff.toml" "pyproject.toml:[tool.ruff"];
             }
           ];
