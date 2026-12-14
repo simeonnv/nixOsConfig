@@ -272,7 +272,7 @@
       pname = "pi-extensions";
       version = "0";
       src = ./pi-packages;
-      npmDepsHash = "sha256-oZ7ksYoM6HFIbJpLjxYR3o5pulvEQypvtSN+hHc5q40=";
+      npmDepsHash = "sha256-4No/WAtkf6xbAkxbfz+WWsaEmHNmBRVikxzB0AkQwKI=";
 
       dontNpmBuild = true;
 
@@ -313,19 +313,17 @@
     home-manager.sharedModules = [
       {
         home.file.".gemini/config/AGENTS.md".text = rules;
+        home.file.".pi/agent/AGENTS.md".text = rules;
       }
     ];
 
     programs.pi.coding-agent = {
       enable = true;
 
-      inherit rules;
-
       themes = lib.optional hasStylix piTheme;
 
       models = piModels;
 
-      environment.FFF_ENABLE_HOME_SCAN.value = "0";
       environment.PI_ANTHROPIC_AUTH_CLAUDE_CODE_VERSION.value = claudeCodeVersion;
       environment.NODE_EXTRA_CA_CERTS.value = "${vanadiumNodeCert}";
 
@@ -339,16 +337,17 @@
 
           warnings.anthropicExtraUsage = false;
 
+          "pi-freehand" = {
+            enabledByDefault = true;
+            includeProjectContext = true;
+            autoCompaction = "overflow";
+          };
+
           packages = map piPackage [
-            "@bytetrue/pi-web-search"
-            "@ff-labs/pi-fff"
             "@sreetej510/pi-usage"
-            "pi-lens"
-            "pi-mcp-adapter"
             "pi-mono-clear"
             "@gotgenes/pi-anthropic-auth"
-            "@narumitw/pi-lsp"
-            "@aliou/pi-processes"
+            "pi-freehand"
           ];
         }
         // lib.optionalAttrs hasStylix {theme = "stylix";};
