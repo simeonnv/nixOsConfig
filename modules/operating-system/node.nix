@@ -74,6 +74,8 @@
                 "/etc/nsswitch.conf"
                 "/etc/localtime"
                 "/etc/zoneinfo"
+                "/usr/bin/env"
+                "/bin/sh"
                 (home ".nix-profile")
                 (home ".gitconfig")
                 (home ".config/git")
