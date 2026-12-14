@@ -88,6 +88,7 @@
           "privacy.resistFingerprinting" = false;
           "privacy.fingerprintingProtection" = true;
           "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme";
+          "widget.dmabuf.force-enabled" = true;
         };
 
         search = {

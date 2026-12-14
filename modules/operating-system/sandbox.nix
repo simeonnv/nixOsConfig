@@ -115,6 +115,8 @@
               "/etc/xdg"
               "/etc/alsa"
               "/etc/static/alsa"
+              "/etc/egl"
+              "/etc/static/egl"
               "/etc/localtime"
               "/etc/zoneinfo"
               "/etc/machine-id"

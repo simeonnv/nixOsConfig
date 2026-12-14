@@ -8,6 +8,8 @@
       dockerCompat = true;
     };
 
+    virtualisation.containers.registries.settings.unqualified-search-registries = ["docker.io"];
+
     environment.variables.DOCKER_HOST = "unix://$XDG_RUNTIME_DIR/podman/podman.sock";
 
     environment.systemPackages = with pkgs; [

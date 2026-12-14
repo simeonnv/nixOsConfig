@@ -8,7 +8,18 @@
   self,
   ...
 }: {
-  flake.homeModules.discord = {pkgs, ...}: let
+  flake.homeModules.discord = {
+    config,
+    pkgs,
+    ...
+  }: let
+    phoenixPkg = config.programs.nixcord.finalPackage.phoenix;
+    phoenixLauncher = pkgs.writeShellScriptBin "discord-phoenix" ''
+      if [ -x /run/wrappers/bin/mullvad-exclude ] && { [ -d /sys/fs/cgroup/net_cls/mullvad-exclusions ] || [ -d /sys/fs/cgroup/mullvad-exclusions ]; }; then
+        exec /run/wrappers/bin/mullvad-exclude ${phoenixPkg}/bin/discord-phoenix "$@"
+      fi
+      exec ${phoenixPkg}/bin/discord-phoenix "$@"
+    '';
     concordMpv = self.lib.sandbox pkgs {
       package = pkgs.mpv;
       appId = "io.mpv.Concord";
@@ -34,6 +45,14 @@
             --run 'export TMPDIR="$HOME/.local/state/concord-mpv"; mkdir -p "$TMPDIR"'
         '';
       })
+      (pkgs.symlinkJoin {
+        name = "discord-phoenix";
+        paths = [phoenixPkg];
+        postBuild = ''
+          rm -f $out/bin/discord-phoenix
+          ln -s ${phoenixLauncher}/bin/discord-phoenix $out/bin/discord-phoenix
+        '';
+      })
       (self.lib.sandbox pkgs {
         package = pkgs.mpv;
         appId = "io.mpv.Mpv";
@@ -43,120 +62,79 @@
       })
     ];
 
-    # stylix would otherwise inject its own generated theme and enable it over system24
     stylix.targets.nixcord.enable = false;
 
     programs.nixcord = {
       enable = true;
 
-      discord.enable = false;
-      equibop.enable = true;
-      equibop.package = pkgs.equibop.overrideAttrs (old: {
-        postFixup =
-          (old.postFixup or "")
-          + ''
-            wrapProgram $out/bin/equibop \
-              --add-flags "--disable-gpu-memory-buffer-video-frames"
-          '';
-      });
-
       user = ownerProfile.name;
 
-      config.themeLinks = ["https://refact0r.github.io/system24/theme/flavors/system24-rose-pine.theme.css"];
-      # equicord only applies links listed in enabledThemeLinks, unlike vanilla vencord
-      config.enabledThemeLinks = ["https://refact0r.github.io/system24/theme/flavors/system24-rose-pine.theme.css"];
+      discord.enable = false;
+      discord.phoenix = {
+        enable = true;
+        installPackage = false;
 
-      config.plugins = {
-        accountPanelServerProfile.enable = true;
-        alwaysTrust.enable = true;
-        anonymiseFileNames.enable = true;
-        betterGifPicker.enable = true;
-        betterInvites.enable = true;
-        betterSessions.enable = true;
-        betterSettings.enable = true;
-        betterUploadButton.enable = true;
-        biggerStreamPreview.enable = true;
-        characterCounter.enable = true;
-        clearUrls.enable = true;
-        disableCallIdle.enable = true;
-        disableDeepLinks.enable = true;
-        equicordHelper.enable = true;
-        experiments.enable = true;
-        fakeNitro.enable = true;
-        fakeProfileThemes.enable = true;
-        favoriteEmojiFirst.enable = true;
-        favouriteAnything.enable = true;
-        fixCodeblockGap.enable = true;
-        forceOwnerCrown.enable = true;
-        gameActivityToggle.enable = true;
-        gifCollections.enable = true;
-        gifMaker = {
+        sunbird = {
           enable = true;
-          lastWidth = 849;
-          lastHeight = 720;
-          lastCaptionMode = "caption";
-          lastCaptionText = "edawat";
-          lastBubbleTipBase = 0.0;
-        };
-        homeTyping.enable = true;
-        ignoreCalls.enable = true;
-        iLoveSpam.enable = true;
-        imageFilename.enable = true;
-        imageLink.enable = true;
-        imageZoom = {
-          enable = true;
-          size = 4120.0;
-          zoom = 3.3999999999999995;
-        };
-        memberCount.enable = true;
-        messageLogger.enable = true;
-        messageLoggerEnhanced = {
-          enable = true;
-        };
-        messageTranslate = {
-          enable = true;
-          autoTranslate = false;
-        };
-        moyai.enable = true;
-        newPluginsManager.enable = true;
-        noMiddleClickPaste.enable = true;
-        noNitroUpsell.enable = true;
-        noPushToTalk.enable = true;
-        notificationVolume.enable = true;
-        noTypingAnimation.enable = true;
-        questify = {
-          enable = true;
-          disableQuestsEverything = true;
-          questButtonBadgeCount = 15;
-        };
-        reviewDb.enable = true;
-        saveFavoriteGifs.enable = true;
-        serverInfo.enable = true;
-        showConnections.enable = true;
-        showHiddenChannels.enable = true;
-        showHiddenThings.enable = true;
-        showMeYourName.enable = true;
-        tenorGifSearch.enable = true;
-        themeAttributes.enable = true;
-        themeLibrary.enable = true;
-        userVoiceShow.enable = true;
-        volumeBooster.enable = true;
-        webContextMenus.enable = true;
-        webKeybinds.enable = true;
-        whoReacted.enable = true;
-        whosWatching.enable = true;
-      };
 
-      extraConfig.plugins = {
-        BetterGifLoad = {
-          enable = true;
-          gifQuality = 1;
+          config.themes.rose-pine = pkgs.writeText "rose-pine.theme.css" ''
+            /**
+             * @name Rosé Pine
+             * @description Rosé Pine palette for Discord Phoenix
+             * @mode dark
+             */
+
+            :root {
+              --bg-tertiary: #191724;
+              --bg-secondary: #1f1d2e;
+              --bg-primary: #191724;
+              --bg-elevated: #26233a;
+              --accent-color: #ebbcba;
+              --text-normal: #e0def4;
+              --text-muted: #908caa;
+              --ui-border-color: #403d52;
+            }
+          '';
+
+          config.plugins = {
+            anonymise-file-names.enable = true;
+            bigger-stream-preview.enable = true;
+            clear-urls.enable = true;
+            desktop-themes = {
+              enable = true;
+              theme = "file:rose-pine.theme.css";
+            };
+            disable-call-idle.enable = true;
+            fakenitro.enable = true;
+            favorite-anything.enable = true;
+            game-activity-toggle.enable = true;
+            gif-names.enable = true;
+            gif-provider-switcher = {
+              enable = true;
+              provider = "tenor";
+            };
+            member-count.enable = true;
+            message-logger = {
+              enable = true;
+              keepAcrossRestarts = true;
+            };
+            no-ads.enable = true;
+            no-animations.enable = true;
+            notification-volume.enable = true;
+            questify = {
+              enable = true;
+              notify = false;
+              hide = "all";
+            };
+            reviewdb.enable = true;
+            session-notifier.enable = true;
+            show-me-your-name.enable = true;
+            show-timeout-duration.enable = true;
+            translate.enable = true;
+            voice-indicator.enable = true;
+          };
         };
       };
     };
-
-    # environment.systemPackages = [
-    #   pkgs.equibop
-    # ];
   };
 }
