@@ -26,18 +26,83 @@ creation_rules:
       - age:
           - *simeon-pq
           - *t480
-  - path_regex: secrets/.*
+  - path_regex: secrets/wireguard/gateway\.yaml$
+    shamir_threshold: 2
+    key_groups:
+      - age:
+          - *simeon-rsa
+          - *gateway
+      - age:
+          - *simeon-pq
+          - *gateway
+  - path_regex: secrets/wireguard/prodesk-server\.yaml$
+    shamir_threshold: 2
+    key_groups:
+      - age:
+          - *simeon-rsa
+          - *prodesk-server
+      - age:
+          - *simeon-pq
+          - *prodesk-server
+  - path_regex: secrets/wireguard/desktop\.yaml$
+    shamir_threshold: 2
+    key_groups:
+      - age:
+          - *simeon-rsa
+          - *desktop
+      - age:
+          - *simeon-pq
+          - *desktop
+  - path_regex: secrets/anubis\.yaml$
+    shamir_threshold: 2
+    key_groups:
+      - age:
+          - *simeon-rsa
+          - *gateway
+      - age:
+          - *simeon-pq
+          - *gateway
+  - path_regex: secrets/(attic\.env|firefox-syncserver\.env|syphoria\.yaml|vulcanite\.yaml)$
+    shamir_threshold: 2
+    key_groups:
+      - age:
+          - *simeon-rsa
+          - *prodesk-server
+      - age:
+          - *simeon-pq
+          - *prodesk-server
+  - path_regex: secrets/ai\.yaml$
+    shamir_threshold: 2
+    key_groups:
+      - age:
+          - *simeon-rsa
+          - *prodesk-server
+          - *desktop
+          - *t480
+      - age:
+          - *simeon-pq
+          - *prodesk-server
+          - *desktop
+          - *t480
+  - path_regex: secrets/users/workstation\.yaml$
+    shamir_threshold: 2
+    key_groups:
+      - age:
+          - *simeon-rsa
+          - *desktop
+          - *t480
+      - age:
+          - *simeon-pq
+          - *desktop
+          - *t480
+  - path_regex: secrets/users/server\.yaml$
     shamir_threshold: 2
     key_groups:
       - age:
           - *simeon-rsa
           - *gateway
           - *prodesk-server
-          - *desktop
-          - *t480
       - age:
           - *simeon-pq
           - *gateway
           - *prodesk-server
-          - *desktop
-          - *t480

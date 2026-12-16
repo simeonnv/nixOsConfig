@@ -35,11 +35,10 @@
           wireguard-gateway
           syphoria-gateway
           forgejo-gateway
-          jellyfin-gateway
-          arr-gateway
           attic-gateway
           nix-builder-gateway
           vulcanite-gateway
+          password-server
         ]
         ++ [
           inputs.home-manager.nixosModules.home-manager

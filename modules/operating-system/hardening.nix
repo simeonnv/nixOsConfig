@@ -75,20 +75,6 @@ in {
         };
       })
 
-      (lib.mkIf config.services.prowlarr.enable {
-        prowlarr.serviceConfig = harden {
-          PrivateUsers = true;
-          ProcSubset = "pid";
-        };
-      })
-
-      (lib.mkIf config.services.seerr.enable {
-        seerr.serviceConfig = harden {
-          PrivateUsers = true;
-          ProcSubset = "pid";
-        };
-      })
-
       (lib.mapAttrs' (name: _:
         lib.nameValuePair "forgejo-runner-${name}" {
           serviceConfig = harden {

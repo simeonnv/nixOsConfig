@@ -89,6 +89,10 @@
           "privacy.fingerprintingProtection" = true;
           "privacy.fingerprintingProtection.overrides" = "+AllTargets,-CSSPrefersColorScheme";
           "widget.dmabuf.force-enabled" = true;
+          "browser.download.dir" = "${config.home.homeDirectory}/Downloads";
+          "browser.download.folderList" = 2;
+          "browser.download.start_downloads_in_tmp_dir" = false;
+          "browser.download.always_ask_before_handling_new_types" = false;
         };
 
         search = {

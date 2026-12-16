@@ -60,6 +60,7 @@
         atopile
         vulcanite
         metrolist
+        password-workstation
       ]
       ++ [
         inputs.home-manager.nixosModules.home-manager

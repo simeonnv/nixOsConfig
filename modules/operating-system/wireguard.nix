@@ -1,5 +1,5 @@
 {self, ...}: let
-  sopsFile = self + /secrets/wireguard.yaml;
+  hostSopsFile = name: self + "/secrets/wireguard/${name}.yaml";
 
   clusterNet = {
     interface = "wg-cluster";
@@ -42,6 +42,7 @@ in {
       pkgs,
       ...
     }: let
+      sopsFile = hostSopsFile "gateway";
       udpForwards = config.networking.clusterWg.udpForwards;
       nftBin = lib.getExe pkgs.nftables;
       gatewayNftRules = pkgs.writeText "wg-cluster-gateway.nft" ''
@@ -191,6 +192,7 @@ in {
       ...
     }: let
       hostName = config.networking.hostName;
+      sopsFile = hostSopsFile hostName;
       hostCfg = clusterNet.hosts.${hostName};
       gatewayCfg = clusterNet.hosts.gateway;
       mullvadEnabled = config.services.mullvad-vpn.enable;

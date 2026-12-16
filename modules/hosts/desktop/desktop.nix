@@ -66,6 +66,7 @@
         metrolist
         ssh
         wireguard-client
+        password-workstation
       ]
       ++ [
         inputs.home-manager.nixosModules.home-manager

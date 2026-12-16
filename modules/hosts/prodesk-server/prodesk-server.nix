@@ -45,13 +45,12 @@
           wireguard-client
           syphoria
           forgejo
-          jellyfin
-          arr
           attic
           nix-cache
           nix-builder
           vulcanite-server
           ai-slop
+          password-server
         ]
         ++ [
           inputs.home-manager.nixosModules.home-manager
@@ -99,20 +98,7 @@ in {
             ServerAliveInterval = 30;
             ServerAliveCountMax = 3;
           })
-          sshTargets
-          // {
-            media-admin = {
-              HostName = self.lib.clusterNet.hosts.prodesk-server.ip;
-              Port = 22;
-              User = ownerProfile.name;
-              ProxyJump = "gateway";
-              HostKeyAlias = "prodesk-server";
-              SessionType = "none";
-              ServerAliveInterval = 30;
-              ServerAliveCountMax = 3;
-              LocalForward = map (port: "${toString port} localhost:${toString port}") [8081 8989 7878 9696 6767];
-            };
-          };
+          sshTargets;
       };
     };
     nixosModules.prodesk-server = {

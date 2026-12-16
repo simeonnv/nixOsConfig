@@ -153,11 +153,11 @@ in {
       enable = true;
       settings = {
         runner = {
-          labels = ["ubuntu-latest:host" "nix:docker://localhost/nix-runner:latest"];
+          labels = ["nix:docker://localhost/nix-runner:latest"];
           timeout = "12h";
         };
         container = {
-          network = "host";
+          network = "bridge";
           options = "--volume /nix:/nix:ro";
           valid_volumes = ["/nix"];
         };
@@ -167,7 +167,6 @@ in {
         };
       };
       secrets.server.connections.default.token_url = "${cfg.stateDir}/runner-token";
-      hostPackages = with pkgs; [bash coreutils curl gawk gnused gnugrep findutils gnutar gzip nodejs wget config.nix.package];
     };
 
     networking.firewall.interfaces.${self.lib.clusterNet.interface}.allowedTCPPorts = [httpPort sshPort];
