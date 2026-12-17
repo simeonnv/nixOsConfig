@@ -285,6 +285,9 @@
     };
 
     antigravityCli = pkgs.writeShellScriptBin "agy" ''
+      if [ -x /run/wrappers/bin/mullvad-exclude ] && { [ -d /sys/fs/cgroup/net_cls/mullvad-exclusions ] || [ -d /sys/fs/cgroup/mullvad-exclusions ]; }; then
+        exec /run/wrappers/bin/mullvad-exclude ${antigravityCliUnwrapped}/bin/agy "$@"
+      fi
       case "''${1-}" in
         agent|agents|changelog|conversations|help|install|mcp|mic-serve|models|plugin|plugins|remote-control|update|usage)
           exec ${antigravityCliUnwrapped}/bin/agy "$@"
@@ -346,11 +349,11 @@
           headers."X-Swarm-Response-Format" = "openai";
           models = [
             {
-              id = "bit-core";
-              name = "Vanadium Core";
+              id = "vanadium-o1";
+              name = "Vanadium o1";
               reasoning = false;
               input = ["text"];
-              contextWindow = 262144;
+              contextWindow = 1048576;
               maxTokens = 65536;
               cost = {
                 input = 0;
