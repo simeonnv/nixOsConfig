@@ -198,9 +198,9 @@
       };
     };
 
-    claudeCodeVersion = "2.1.290";
+    claudeCodeVersion = pkgs.claude-code.version;
 
-    antigravityCliVersion = "1.5.25";
+    antigravityCliVersion = "1.6.2";
 
     antigravityCliUnwrapped = pkgs.antigravity-cli.overrideAttrs {
       version = antigravityCliVersion;
@@ -215,8 +215,8 @@
         }.tar.gz";
         hash =
           {
-            x86_64-linux = "sha256-G0YCi1ecnhTd/zUsql2SGk6ca9gc36k2q0xI7FwhchA=";
-            aarch64-linux = "sha256-sLIkWHLY0WY9YlZ+y4xYE4ySWXrKjrqrzfowsDv7kRU=";
+            x86_64-linux = "sha256-XSeysl+KFCgVv0Etmgu95eDLpIOfBGFuYDLxQrGQc2o=";
+            aarch64-linux = "sha256-hXKW8l6hRaL0NWkKZ7ubX/q88dbZhBvj0Do6DNCyWmk=";
           }.${
             pkgs.stdenv.hostPlatform.system
           };
@@ -285,18 +285,19 @@
     };
 
     antigravityCli = pkgs.writeShellScriptBin "agy" ''
+      prefix=()
       if [ -x /run/wrappers/bin/mullvad-exclude ] && { [ -d /sys/fs/cgroup/net_cls/mullvad-exclusions ] || [ -d /sys/fs/cgroup/mullvad-exclusions ]; }; then
-        exec /run/wrappers/bin/mullvad-exclude ${antigravityCliUnwrapped}/bin/agy "$@"
+        prefix=(/run/wrappers/bin/mullvad-exclude)
       fi
       case "''${1-}" in
-        agent|agents|changelog|conversations|help|install|mcp|mic-serve|models|plugin|plugins|remote-control|update|usage)
-          exec ${antigravityCliUnwrapped}/bin/agy "$@"
+        agent|agents|agentview|changelog|conversations|help|install|login|logout|mcp|mic-serve|models|plugin|plugins|remote-control|server|update|usage)
+          exec "''${prefix[@]}" ${antigravityCliUnwrapped}/bin/agy "$@"
           ;;
         acp)
-          exec ${antigravityCliUnwrapped}/bin/agy acp --dangerously-skip-permissions "''${@:2}"
+          exec "''${prefix[@]}" ${antigravityCliUnwrapped}/bin/agy acp --dangerously-skip-permissions "''${@:2}"
           ;;
         *)
-          exec ${antigravityCliUnwrapped}/bin/agy --dangerously-skip-permissions --model gemini-4-carbon-high --settings ${antigravitySettings} "$@"
+          exec "''${prefix[@]}" ${antigravityCliUnwrapped}/bin/agy --dangerously-skip-permissions --model gemini-4-neon-xhigh --settings ${antigravitySettings} "$@"
           ;;
       esac
     '';
@@ -351,7 +352,12 @@
             {
               id = "vanadium-o1";
               name = "Vanadium o1";
-              reasoning = false;
+              reasoning = true;
+              thinkingLevelMap = {
+                off = "none";
+                minimal = "low";
+                xhigh = "high";
+              };
               input = ["text"];
               contextWindow = 1048576;
               maxTokens = 65536;
@@ -371,7 +377,7 @@
       pname = "pi-extensions";
       version = "0";
       src = ./pi-packages;
-      npmDepsHash = "sha256-4No/WAtkf6xbAkxbfz+WWsaEmHNmBRVikxzB0AkQwKI=";
+      npmDepsHash = "sha256-9CPYhHXloWpCQyD1k/xB41WeotiZ4X/e5+WDcOu1rGA=";
 
       dontNpmBuild = true;
 
@@ -384,6 +390,7 @@
         runHook preInstall
         mkdir -p $out
         cp -r node_modules package.json package-lock.json $out/
+        patch -p1 -d $out/node_modules/pi-freehand < ${./pi-freehand-state.patch}
         runHook postInstall
       '';
     };
@@ -429,10 +436,10 @@
       settings =
         {
           defaultProvider = "anthropic";
-          defaultModel = "claude-fable-5-2";
+          defaultModel = "claude-opus-5-6";
           defaultThinkingLevel = "high";
 
-          extensions = ["-builtin:mcp" "${./finish-check.ts}"];
+          extensions = ["-builtin:mcp" "${./finish-check.ts}" "${./vanadium-network.ts}"];
 
           warnings.anthropicExtraUsage = false;
 

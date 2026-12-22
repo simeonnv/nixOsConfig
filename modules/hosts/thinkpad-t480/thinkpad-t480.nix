@@ -45,6 +45,7 @@
         rust
         signal
         i2pd
+        monero
         vscode
         minecraft
         fonts

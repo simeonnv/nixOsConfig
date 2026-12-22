@@ -1226,11 +1226,11 @@
         "nixpkgs": "nixpkgs_6"
       },
       "locked": {
-        "lastModified": 1790276512,
-        "narHash": "sha256-yk+bPBJmMfAYPsYrtC/auyDsz0zde9p4Uei0N2gR9g8=",
+        "lastModified": 1797932319,
+        "narHash": "sha256-WhRhP2J1gS5rti23APf9f38GL3zjKJ+VItFbyPKFYOg=",
         "owner": "ryoppippi",
         "repo": "nix-claude-code",
-        "rev": "c7b0988d682aea9de2d91d76a4dab8ae3fe2ed81",
+        "rev": "62f2a1d67e075f614604e231ca1671675e819cc7",
         "type": "github"
       },
       "original": {
@@ -1913,11 +1913,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1789785513,
-        "narHash": "sha256-B44WL6h0XoLjJ41bUPJk0X5SDinLCII//6EcBLXKiJ0=",
+        "lastModified": 1794042290,
+        "narHash": "sha256-ziZn2PvCJE5JEEpqTdxXwJpPB+L3YqoCpTAMCzyaP3U=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "20b1ddd1aa5ace70c9468305030aa4f9ef79671b",
+        "rev": "f4a03c008967841f2a0b3cb7c436fc6fc31671f6",
         "type": "github"
       },
       "original": {
@@ -2006,11 +2006,11 @@
         "nixpkgs-x86_64-darwin": "nixpkgs-x86_64-darwin"
       },
       "locked": {
-        "lastModified": 1795828172,
-        "narHash": "sha256-YYSzeImj77qS12E9S028KQ45Bwfx0OcIHNXTyofrCrc=",
+        "lastModified": 1797876041,
+        "narHash": "sha256-ZFwriCsnw9jtLomPvlCv4GjfNPc3OUIsQPDqUVjte6k=",
         "owner": "lukasl-dev",
         "repo": "pi.nix",
-        "rev": "71347dbf49eb50ef0e71415bb604894eb9626bf8",
+        "rev": "bf5a87b05a5ca11ba7711e5a22e49e8d58dbe5d9",
         "type": "github"
       },
       "original": {

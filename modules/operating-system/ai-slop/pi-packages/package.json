@@ -2,8 +2,8 @@
   "name": "pi-extensions",
   "private": true,
   "dependencies": {
-    "@gotgenes/pi-anthropic-auth": "^3.6.0",
-    "@sreetej510/pi-usage": "^0.14.4",
+    "@gotgenes/pi-anthropic-auth": "^3.9.0",
+    "@sreetej510/pi-usage": "^0.15.12",
     "pi-freehand": "^0.1.0",
     "pi-mono-clear": "^1.7.3"
   }

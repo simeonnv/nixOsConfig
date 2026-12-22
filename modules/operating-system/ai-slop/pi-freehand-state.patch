@@ -1,0 +1,38 @@
+--- a/extensions/transcript.ts
++++ b/extensions/transcript.ts
+@@ -4,7 +4,7 @@
+ 
+ import { createHash } from "node:crypto";
+ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, truncateSync, writeFileSync } from "node:fs";
+-import { isAbsolute, join, resolve } from "node:path";
++import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+ import type { AgentMessage } from "@earendil-works/pi-agent-core";
+ import type {
+ 	AssistantMessage,
+@@ -97,6 +97,7 @@
+ }
+ 
+ function atomicWrite(filePath: string, content: string): void {
++	mkdirSync(dirname(filePath), { recursive: true });
+ 	const tmp = `${filePath}.${process.pid}.${Math.random().toString(16).slice(2, 8)}.tmp`;
+ 	writeFileSync(tmp, content, "utf8");
+ 	renameSync(tmp, filePath);
+@@ -511,12 +512,17 @@
+ 	constructor(options: { sessionDir: string; cwd: string; contextWindow?: number | null; imageMaxBytes?: number }) {
+ 		this.sessionDir = options.sessionDir;
+ 		this.transcriptPath = join(this.sessionDir, "transcript.jsonl");
+-		const stateDir = join(this.sessionDir, ".state");
++		const stateDir = join(dirname(dirname(this.sessionDir)), "state", basename(this.sessionDir));
++		const legacyStateDir = join(this.sessionDir, ".state");
+ 		this.statePath = join(stateDir, "state.json");
+ 		this.lastGoodPath = join(stateDir, "last_good.json");
+ 		this.cwd = options.cwd;
+ 		this.imageMaxBytes = options.imageMaxBytes ?? IMAGE_MAX_BYTES;
+ 		this.meta = createInitialMeta(options.contextWindow ?? null);
++		if (!existsSync(stateDir) && existsSync(legacyStateDir)) {
++			mkdirSync(dirname(stateDir), { recursive: true });
++			renameSync(legacyStateDir, stateDir);
++		}
+ 		mkdirSync(stateDir, { recursive: true });
+ 	}
+ 
