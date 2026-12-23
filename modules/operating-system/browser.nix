@@ -6,7 +6,7 @@
   self,
   ...
 }: {
-  flake.homeModules.firefox = {
+  flake.homeModules.browser = {
     pkgs,
     lib,
     config,
@@ -32,14 +32,14 @@
   in {
     home.file."${config.programs.librewolf.configPath}/${config.programs.librewolf.profiles.${ownerProfile.name}.path}/chrome/fravs.svg".source = "${logo}/favicon.svg";
 
-    home.packages =
-      [(lib.hiPrio browser)]
-      ++ lib.optional (browser.meta.mainProgram != "firefox") (
-        pkgs.runCommand "firefox-alias" {} ''
-          mkdir -p $out/bin
-          ln -s ${lib.getExe browser} $out/bin/firefox
-        ''
-      );
+    home.packages = [
+      (lib.hiPrio browser)
+      (pkgs.runCommand "browser-alias" {} ''
+        mkdir -p $out/bin
+        ln -s ${lib.getExe browser} $out/bin/browser
+        ln -s ${lib.getExe browser} $out/bin/firefox
+      '')
+    ];
 
     programs.librewolf = {
       enable = true;
@@ -97,9 +97,37 @@
 
         search = {
           force = true;
-          default = "google-en";
-          order = ["google-en"];
+          default = "startpage-en";
+          order = ["startpage-en" "google-en"];
           engines = {
+            startpage-en = {
+              name = "Startpage (EN)";
+              urls = [
+                {
+                  template = "https://www.startpage.com/sp/search";
+                  params = [
+                    {
+                      name = "query";
+                      value = "{searchTerms}";
+                    }
+                    {
+                      name = "cat";
+                      value = "web";
+                    }
+                    {
+                      name = "pl";
+                      value = "opensearch";
+                    }
+                    {
+                      name = "language";
+                      value = "english";
+                    }
+                  ];
+                }
+              ];
+              iconMapObj."16" = "https://www.startpage.com/favicon.ico";
+              definedAliases = ["@sp"];
+            };
             google-en = {
               name = "Google (EN)";
               urls = [

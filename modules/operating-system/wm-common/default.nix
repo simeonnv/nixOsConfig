@@ -311,7 +311,7 @@ _: {
         // {
           "Mod+Return".launch = "kitty";
           "Mod+e".launch = "thunar";
-          "Mod+b".launch = "firefox";
+          "Mod+b".launch = "browser";
 
           "Mod+d".action = "launcher";
           "Alt+t".action = "launcher";

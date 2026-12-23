@@ -102,7 +102,7 @@
         sway
         discord
         helix
-        firefox
+        browser
         fastfetch
         git
         yazi

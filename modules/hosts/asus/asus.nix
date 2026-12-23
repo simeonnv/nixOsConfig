@@ -95,7 +95,7 @@
       imports = with self.homeModules; [
         sway
         helix
-        firefox
+        browser
         fastfetch
         git
         yazi
