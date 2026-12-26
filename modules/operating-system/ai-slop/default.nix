@@ -327,6 +327,27 @@
           apiKey = "!${pkgs.coreutils}/bin/cat ${config.sops.secrets.abliteration-api-key.path}";
           models = [
             {
+              id = "arlen-1";
+              name = "arlen-1";
+              reasoning = true;
+              thinkingLevelMap = {
+                off = "none";
+                minimal = null;
+                medium = null;
+                max = "max";
+              };
+              input = ["text" "image"];
+              contextWindow = 1048576;
+              maxTokens = 131072;
+              cost = {
+                input = 3;
+                output = 10;
+                cacheRead = 0.3;
+                cacheWrite = 3;
+              };
+              compat.sendSessionAffinityHeaders = true;
+            }
+            {
               id = "abliterated-model-large-v2";
               name = "Abliterated Large v2 (GLM-5.3)";
               reasoning = true;
