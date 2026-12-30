@@ -51,13 +51,18 @@ in {
           openssh.authorizedKeys.keys = ["restrict,port-forwarding,${permitOpen} ${clientKey}"];
         };
       };
-      nix-builder-client = {config, ...}: let
+      nix-builder-client = {
+        config,
+        pkgs,
+        ...
+      }: let
+        liveMachines = "/run/nix-builders/machines";
         keyPath = config.sops.secrets.nix-builder-key.path;
         hostBlock = alias: options: "Host ${alias}\n" + lib.concatMapStrings (line: "  ${line}\n") options;
         sshOptions = [
           "IdentityFile ${keyPath}"
           "IdentitiesOnly yes"
-          "ConnectTimeout 15"
+          "ConnectTimeout 3"
           "ServerAliveInterval 30"
           "ServerAliveCountMax 3"
         ];
@@ -92,7 +97,10 @@ in {
 
         nix = {
           distributedBuilds = true;
-          settings.builders-use-substitutes = true;
+          settings = {
+            builders = "@${liveMachines}";
+            builders-use-substitutes = true;
+          };
           buildMachines =
             lib.mapAttrsToList (name: cfg: {
               hostName = aliasFor name;
@@ -104,6 +112,56 @@ in {
               supportedFeatures = features;
             })
             builders;
+        };
+
+        systemd.services.nix-builder-probe = {
+          description = "Probe remote Nix builders";
+          wants = ["network-online.target"];
+          after = ["network-online.target"];
+          path = [config.nix.package config.programs.ssh.package pkgs.coreutils];
+          serviceConfig = {
+            Type = "oneshot";
+            RuntimeDirectory = "nix-builders";
+            RuntimeDirectoryPreserve = true;
+            TimeoutStartSec = 30;
+          };
+          script = ''
+            work=$(mktemp -d)
+            trap 'rm -rf "$work"' EXIT
+
+            probe() {
+              if timeout -k 1 5 nix --extra-experimental-features nix-command store info --store "$1" </dev/null >/dev/null 2>&1; then
+                printf '%s\n' "$2" > "$work/$3"
+              fi
+            }
+
+            index=0
+            while IFS= read -r line; do
+              [ -n "$line" ] || continue
+              index=$((index + 1))
+              probe "''${line%% *}" "$line" "$index" &
+            done < /etc/nix/machines
+            wait
+
+            : > "$work/live"
+            for i in $(seq 1 "$index"); do
+              if [ -e "$work/$i" ]; then
+                cat "$work/$i" >> "$work/live"
+              fi
+            done
+
+            install -m 0644 "$work/live" ${liveMachines}.new
+            mv -f ${liveMachines}.new ${liveMachines}
+          '';
+        };
+
+        systemd.timers.nix-builder-probe = {
+          wantedBy = ["timers.target"];
+          timerConfig = {
+            OnBootSec = "10s";
+            OnUnitActiveSec = "60s";
+            AccuracySec = "5s";
+          };
         };
       };
     };
