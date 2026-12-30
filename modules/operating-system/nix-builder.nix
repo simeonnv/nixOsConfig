@@ -62,7 +62,7 @@ in {
         sshOptions = [
           "IdentityFile ${keyPath}"
           "IdentitiesOnly yes"
-          "ConnectTimeout 3"
+          "ConnectTimeout 5"
           "ServerAliveInterval 30"
           "ServerAliveCountMax 3"
         ];
@@ -130,9 +130,12 @@ in {
             trap 'rm -rf "$work"' EXIT
 
             probe() {
-              if timeout -k 1 5 nix --extra-experimental-features nix-command store info --store "$1" </dev/null >/dev/null 2>&1; then
-                printf '%s\n' "$2" > "$work/$3"
-              fi
+              for _ in 1 2; do
+                if timeout -k 1 8 nix --extra-experimental-features nix-command store info --store "$1" </dev/null >/dev/null 2>&1; then
+                  printf '%s\n' "$2" > "$work/$3"
+                  return 0
+                fi
+              done
             }
 
             index=0
